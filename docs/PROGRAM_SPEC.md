@@ -19,7 +19,8 @@ Token: a USDC-like SPL mint (see D6). All amounts in base units (6 decimals).
 | fee_bps | u16 | protocol fee on bounties (MVP: 0–500) |
 | royalty_bps | u16 | share of fact-read price paid to verifiers (e.g. 8000 = 80%) |
 | max_verifiers | u8 | commits accepted per question (MVP: 3) |
-| quorum | u8 | agreeing attested reveals needed (MVP: 2) |
+| quorum | u8 | agreeing attested reveals needed (MVP: 2, minimum 2) |
+| attest_grace_secs | i64 | after `reveal_deadline`, how long the attestor gets before anyone may force-resolve (devnet: 600, tests: 0) |
 | bump | u8 | |
 
 ### `SgtClaim` — PDA `["sgt", sgt_mint]`
@@ -75,7 +76,7 @@ Exists once per device token mint → **one verifier per physical device**, even
 | answer | u8 |
 | source_question | Pubkey |
 | verifiers | [Pubkey; 2] |
-| evidence_hashes | [[u8;32]; 2] |
+| evidence_hash_a / evidence_hash_b | [u8;32] |
 | verified_at / expires_at | i64 |
 | read_price | u64 |
 | reads | u32 |
@@ -95,11 +96,12 @@ The Fact's **answer is public on-chain** (it's a public good and anyone can chec
 | 6 | `commit_answer(commitment)` | verifier | registered; `status == Open`; `now <= commit_deadline`; `commits < max_verifiers`; not requester | creates Commitment; `commits += 1`; `active_commits += 1`; if `commits == max_verifiers` → `Revealing` |
 | 7 | `reveal_answer(answer, evidence_hash, salt)` | verifier | phase is reveal (`commits == max_verifiers` or `now > commit_deadline`) and `now <= reveal_deadline`; `commits >= quorum`; recomputed hash == stored commitment; answer ∈ {0,1,2} | stores answer + evidence_hash; `reveals += 1`; status → `Revealing` |
 | 8 | `attest_evidence(passed)` | attestor | `signer == config.attestor`; commitment revealed; attestation Pending | sets Passed/Failed; `attested += 1` |
-| 9 | `resolve_question()` | anyone (crank) | `status == Revealing`; either all reveals attested **or** `now > reveal_deadline + ATTEST_GRACE` | see §4 |
-| 10 | `read_fact()` | reader | fact exists and `now <= expires_at` | transfers `read_price`: `royalty_bps` split equally to the 2 verifiers' token accounts, rest to treasury; `reads += 1`; emits `FactRead` |
+| 9 | `resolve_question()` | anyone (crank) | `status ∈ {Open, Revealing}` and commit phase over; either all reveals attested **or** `now > reveal_deadline + attest_grace_secs`; `remaining_accounts` must list **every** commitment | see §4 |
+| 10 | `record_fact()` | anyone | question `Resolved` with YES/NO, fact not yet recorded | creates/refreshes `Fact[fact_key]` from the question's two winners; `expires_at = now + fact_ttl_secs` |
+| 10b | `read_fact()` | reader | fact exists and `now <= expires_at` | transfers `read_price`: `royalty_bps` split equally to the 2 verifiers' token accounts, rest to treasury; `reads += 1`; emits `FactRead` |
 | 11 | `withdraw_stake(amount)` | verifier | `active_commits == 0` | transfers from stake vault |
 
-`ATTEST_GRACE` = 10 minutes (constant). If the commit deadline passes with `commits < quorum`, `resolve_question` marks `Unresolved` and refunds.
+If the commit deadline passes with `commits < quorum`, `resolve_question` marks `Unresolved` and refunds.
 
 ## 3. Commitment scheme
 ```
@@ -118,7 +120,7 @@ evidence_hash = sha256( canonical_json({ photo_sha256, lat_e6, lon_e6, accuracy_
    - `status = Resolved`, `answer = a`.
    - Pay `bounty_per_verifier` to each verifier who revealed `a` with Passed attestation.
    - Slash `slash_bps × min_stake` from: verifiers who committed but didn't reveal; revealed a different answer; or failed attestation. Slashed funds → treasury.
-   - Write/overwrite `Fact[fact_key]` with the first 2 agreeing verifiers, their evidence hashes, `expires_at = now + fact_ttl_secs`.
+   - Store the first 2 agreeing verifiers + evidence hashes on the question; `record_fact` turns them into the Fact.
    - Reputation: +1 for agreeing verifiers, −1 for slashed ones.
 3. Otherwise (no quorum, or agreement only on CAN'T TELL): `status = Unresolved`, no slashing except for non-revealers, no payouts.
 4. Refund any leftover escrow to the requester. Decrement `active_commits` for every committer.
@@ -131,11 +133,11 @@ Resolution needs `remaining_accounts` for each commitment + verifier + token acc
 ## 6. Errors
 `Unauthorized, InvalidDeadlines, QuestionNotOpen, CommitPhaseClosed, RevealPhaseNotOpen, RevealPhaseClosed, TooManyCommits, NotEnoughCommits, CommitmentMismatch, InvalidAnswer, AlreadyRevealed, AlreadyAttested, NotRevealed, NotResolvable, DeviceTokenInvalid, DeviceAlreadyRegistered, RequesterCannotVerify, FactExpired, ActiveCommitments, MathOverflow`.
 
-## 7. Tests (must pass before devnet deploy)
+## 7. Tests (must pass before devnet deploy) — status: **13/13 passing** (`tests/nazar.ts`)
 1. Happy path: 2 verifiers agree YES → both paid, leftover refunded, Fact written.
 2. **Copy attack:** verifier B submits A's commitment hash → B's reveal fails (`CommitmentMismatch`).
 3. Wrong salt → `CommitmentMismatch`.
-4. Commit after deadline → `CommitPhaseClosed`; 4th commit → `TooManyCommits`.
+4. Commit after deadline → `CommitPhaseClosed`; a commit after all slots are filled → `QuestionNotOpen` (status already Revealing).
 5. Disagreement (YES vs NO, only 2 commits) → `Unresolved`, refunds, no slash.
 6. 3 commits, 2 YES + 1 NO → YES resolved, NO verifier slashed.
 7. Committed but never revealed → slashed at resolve.

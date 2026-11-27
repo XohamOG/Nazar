@@ -5,13 +5,13 @@ Blocking decisions (marked ⛔) must be settled before M1/M2 can finish.
 
 | ID | Decision | Options | Recommendation | Status |
 |---|---|---|---|---|
-| D1 ⛔ | Demo scenario | Mumbai rental listing · Pharmacy stock · Shop open/closed | **Rental listing**: the strongest story, and all three rungs (web, call, humans) are natural | OPEN |
-| D2 ⛔ | Team size & roles | Solo · 2 · 3 · 4 | Need: 1 Rust/Anchor, 1 Android/Expo, 1 backend/web (Firecrawl+ElevenLabs+Supabase), 1 demo/README/video | OPEN |
-| D3 ⛔ | Devices | Seeker · Android phones · emulator only | **2 physical Android phones** minimum (two verifiers in the demo) + 1 to film. A Seeker is a bonus | OPEN |
-| D4 ⛔ | Where the code lives | Public GitHub repo + your local folder · only here | **Public repo `XohamOG/nazar`** + a local folder you open in VS Code (builds/deploys run on your machine) | OPEN |
+| D1 | Demo scenario | Mumbai rental listing · Pharmacy stock · Shop open/closed | **Mumbai rental listing**: web → call owner → verify building nameplate | DECIDED |
+| D2 | Team size & roles | Solo · 2 · 3 · 4 | **3 people.** P1 `[R]`: program deploys, scripts, attestor + crank, devnet smoke runs. P2 `[M]`: Android app (critical path: MWA connect+sign first). P3 `[B]/[D]`: Supabase, Firecrawl, ElevenLabs/Twilio, web console, README, video. Names TBD | DECIDED |
+| D3 | Devices | Seeker · Android phones · emulator only | **2+ Android phones** (no Seeker): device-token check runs against our devnet mock group; the real SGT group is in config and code | DECIDED |
+| D4 | Where the code lives | Public GitHub repo + your local folder · only here | **Public repo `XohamOG/nazar`** (you create it empty; Claude pushes) + local clone in VS Code. Devnet deploys and APK builds run on your machine (devnet RPC is blocked from Claude's workspace) | DECIDED |
 | D5 | Cluster | devnet · devnet + mainnet tiny amounts | **devnet** for everything; mainnet only if time remains (stretch) | DEFAULT |
 | D6 | Payment token | Circle devnet USDC · our own test mint | **Own 6-decimal test mint ("tUSDC")** created by `scripts/setup-devnet.ts`: unlimited, no faucet risk; README states it plainly. Circle devnet USDC config switch kept | DEFAULT |
-| D7 | Program framework | Anchor · Pinocchio · native | **Anchor**: fastest to ship, best test tooling | DEFAULT |
+| D7 | Program framework | Anchor · Pinocchio · native | **Anchor 0.32.3** with Solana/Agave CLI **2.3.13** (pin these locally: `avm install 0.32.3 && avm use 0.32.3`) | DECIDED |
 | D8 | Mobile framework | Expo/React Native (Solana Mobile template) · Kotlin | **Expo RN template**: MWA comes pre-wired, and you can share TS types with the web | DEFAULT |
 | D9 | Server runtime | Next.js API routes (Vercel) · Supabase Edge Functions | **Next.js API routes**: one deploy gives both the live demo link and the API; Node SDKs for Solana/Firecrawl/ElevenLabs | DEFAULT |
 | D10 | Vision model for the attestor | whichever multimodal API key the team already has | Use the key you have; the attestor is one function behind an interface | OPEN (M0 checklist) |
@@ -30,3 +30,4 @@ Blocking decisions (marked ⛔) must be settled before M1/M2 can finish.
 
 ## Changelog
 - 2026-11-27: initial log created.
+- 2026-11-27 22:45 IST: D1–D4 decided (rental listing, 3 people, 2+ Android phones, GitHub + local). D7 pinned to Anchor 0.32.3 / Agave 2.3.13.
