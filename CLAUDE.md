@@ -58,16 +58,24 @@ nazar/
 
 ## Commands (fill in as they become real)
 ```bash
-# program
-anchor build && anchor test            # local validator tests
+# program (Anchor 0.32.3, Agave 2.3.13) — see docs/RUNBOOK_DEVNET.md
+anchor build && anchor test            # 13 tests on a local validator
+anchor keys sync && anchor build       # first time on a new machine
 anchor deploy --provider.cluster devnet
-# scripts
-npx tsx scripts/setup-devnet.ts        # test USDC mint, mock SGT group, config init
+# scripts (SOLANA_RPC_URL defaults to devnet)
+npx tsx scripts/setup-devnet.ts --verifier <PHONE_PUBKEY>
+npx tsx scripts/smoke-devnet.ts        # full lifecycle → Explorer links for README
 # web
 cd web && npm run dev
 # app
 cd app && npx expo run:android         # dev build on device/emulator
 ```
+
+## Gotchas learned so far
+- Platform-tools Rust is 1.84: `Cargo.lock` pins `blake3 = 1.8.2` (newer pulls an edition-2024 crate). Keep the lockfile committed; don't `cargo update` blindly.
+- The local validator's clock can lag wall time: wait on `getBlockTime`, not `Date.now()` (see `smoke-devnet.ts`).
+- Token-2022 group setup needs `confirmed` commitment between steps (see `scripts/lib/nazar.ts`).
+- Resolve needs **every** commitment in `remaining_accounts` as `[commitment, verifier PDA, payee ATA, stake vault]`; `resolveRemainingAccounts()` builds it.
 
 ## When working on this repo
 - Check `docs/MILESTONES.md` for the current milestone; do the smallest thing that satisfies its acceptance criteria.

@@ -4,7 +4,9 @@
   "license": "MIT",
   "scripts": {
     "lint": "prettier */*.js \"*/**/*{.js,.ts}\" --check",
-    "test": "anchor test"
+    "test": "anchor test",
+    "setup:devnet": "tsx scripts/setup-devnet.ts",
+    "smoke:devnet": "tsx scripts/smoke-devnet.ts"
   },
   "dependencies": {
     "@coral-xyz/anchor": "0.32.1",

@@ -20,11 +20,11 @@ Owner tags: `[R]` Rust/program · `[M]` mobile · `[B]` backend/web · `[D]` dem
 
 ## M1 — Program on devnet  ·  Sat 01:00 → Sat 13:00  `[R]`
 **Tasks**
-- [ ] Implement accounts + instructions from `PROGRAM_SPEC.md` §1–4.
-- [ ] Tests 1–13 from `PROGRAM_SPEC.md` §7 pass on localnet.
-- [ ] `scripts/setup-devnet.ts`: create tUSDC mint, mock device-token group + mint 3 member tokens to test wallets, `initialize_config`.
-- [ ] Deploy to devnet; put Program ID in README; save IDL to `web/lib/idl/` and `app/src/idl/`.
-- [ ] `scripts/smoke-devnet.ts`: full question lifecycle on devnet with 2 script wallets → **first real tx links for README**.
+- [x] Implement accounts + instructions from `PROGRAM_SPEC.md` §1–4. *(done 27 Nov)*
+- [x] Tests 1–13 from `PROGRAM_SPEC.md` §7 pass on localnet. *(13/13)*
+- [x] `scripts/setup-devnet.ts`: tUSDC mint, mock device-token group, device tokens + funds for test phones, config. *(verified on localnet)*
+- [ ] **P1:** deploy to devnet per `docs/RUNBOOK_DEVNET.md`; put Program ID in README; IDL copied into `web/` and `app/` when they're scaffolded.
+- [x] `scripts/smoke-devnet.ts`: full lifecycle with 2 script verifiers (verified on localnet). **P1:** run on devnet → paste links into README.
 
 **Done when:** smoke script prints Explorer links for post → 2 commits → 2 reveals → 2 attests → resolve → read_fact, all on devnet.
 

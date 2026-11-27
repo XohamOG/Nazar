@@ -69,21 +69,22 @@ Sybil → one registration per device token. Copying → key-bound commit-reveal
 *(Kept honest; updated as we build.)*
 | Part | Status |
 |---|---|
-| Nazar program on devnet | TBD |
+| Nazar program | Real Anchor program, **13/13 tests passing** (`tests/nazar.ts`); devnet deploy: TBD |
 | Payment token | Devnet test mint `tUSDC` (6 decimals), not Circle USDC |
 | Device-token check | Real Token-2022 group check in the program; **devnet uses a mock group we created** (SGT only exists on mainnet); mainnet SGT group in config |
 | Attestor | Single server key (MVP); multi-attestor is roadmap |
 | Listing | TBD (real listing or our labeled demo listing page) |
 
 ## On-chain proof
-*(Filled after M1/M5: Explorer links for post → commit ×2 → reveal ×2 → attest ×2 → resolve → read_fact.)*
+*(Filled by `npx tsx scripts/smoke-devnet.ts` after the devnet deploy: Explorer links for register → post → commit ×2 → reveal ×2 → attest ×2 → resolve → record_fact → read_fact.)*
 
 ## Run it locally
 ```bash
 # 1. program
 anchor build && anchor test
 anchor deploy --provider.cluster devnet
-npx tsx scripts/setup-devnet.ts        # tUSDC mint, mock device group, config
+npx tsx scripts/setup-devnet.ts --verifier <PHONE_PUBKEY>   # tUSDC mint, mock device group, config, fund phones
+npx tsx scripts/smoke-devnet.ts        # full lifecycle, prints Explorer links
 
 # 2. database
 supabase db push                       # applies supabase/migrations
