@@ -16,3 +16,4 @@ android/app/build/
 .anchor/
 test-ledger/
 .DS_Store
+*.tsbuildinfo

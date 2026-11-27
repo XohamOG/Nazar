@@ -1,0 +1,2292 @@
+{
+  "address": "Fg8Z63eRXG2953qtWNPBc215QACVGuc4xMbv949gwV6J",
+  "metadata": {
+    "name": "nazar",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Nazar: verified answers about the physical world for AI agents"
+  },
+  "instructions": [
+    {
+      "name": "attest_evidence",
+      "discriminator": [
+        122,
+        211,
+        209,
+        50,
+        248,
+        188,
+        73,
+        213
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "question",
+          "writable": true
+        },
+        {
+          "name": "commitment",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  109,
+                  109,
+                  105,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "question"
+              },
+              {
+                "kind": "account",
+                "path": "commitment.verifier",
+                "account": "Commitment"
+              }
+            ]
+          }
+        },
+        {
+          "name": "attestor",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "passed",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "cancel_question",
+      "discriminator": [
+        57,
+        69,
+        230,
+        44,
+        178,
+        6,
+        162,
+        177
+      ],
+      "accounts": [
+        {
+          "name": "question",
+          "writable": true
+        },
+        {
+          "name": "escrow",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  115,
+                  99,
+                  114,
+                  111,
+                  119
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "question"
+              }
+            ]
+          }
+        },
+        {
+          "name": "requester_token",
+          "writable": true
+        },
+        {
+          "name": "requester",
+          "signer": true,
+          "relations": [
+            "question"
+          ]
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "commit_answer",
+      "discriminator": [
+        119,
+        52,
+        56,
+        79,
+        116,
+        29,
+        97,
+        31
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "question",
+          "writable": true
+        },
+        {
+          "name": "verifier",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  101,
+                  114,
+                  105,
+                  102,
+                  105,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              }
+            ]
+          }
+        },
+        {
+          "name": "commitment",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  109,
+                  109,
+                  105,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "question"
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "verifier"
+          ]
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "commitment",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "initialize_config",
+      "discriminator": [
+        208,
+        127,
+        21,
+        1,
+        194,
+        190,
+        196,
+        70
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "usdc_mint"
+        },
+        {
+          "name": "treasury"
+        },
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "params",
+          "type": {
+            "defined": {
+              "name": "ConfigParams"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "post_question",
+      "discriminator": [
+        195,
+        64,
+        202,
+        177,
+        235,
+        15,
+        22,
+        206
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "question",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  113,
+                  117,
+                  101,
+                  115,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "requester"
+              },
+              {
+                "kind": "arg",
+                "path": "params.id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "escrow",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  115,
+                  99,
+                  114,
+                  111,
+                  119
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "question"
+              }
+            ]
+          }
+        },
+        {
+          "name": "requester_token",
+          "writable": true
+        },
+        {
+          "name": "treasury",
+          "writable": true
+        },
+        {
+          "name": "usdc_mint"
+        },
+        {
+          "name": "requester",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "params",
+          "type": {
+            "defined": {
+              "name": "PostQuestionParams"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "read_fact",
+      "discriminator": [
+        36,
+        91,
+        34,
+        230,
+        169,
+        134,
+        103,
+        194
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "fact",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  97,
+                  99,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "fact.fact_key",
+                "account": "Fact"
+              }
+            ]
+          }
+        },
+        {
+          "name": "reader_token",
+          "writable": true
+        },
+        {
+          "name": "verifier_a_token",
+          "writable": true
+        },
+        {
+          "name": "verifier_b_token",
+          "writable": true
+        },
+        {
+          "name": "treasury",
+          "writable": true
+        },
+        {
+          "name": "reader",
+          "signer": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "record_fact",
+      "discriminator": [
+        7,
+        215,
+        193,
+        234,
+        10,
+        0,
+        192,
+        124
+      ],
+      "accounts": [
+        {
+          "name": "question",
+          "writable": true
+        },
+        {
+          "name": "fact",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  97,
+                  99,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "question.fact_key",
+                "account": "Question"
+              }
+            ]
+          }
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "register_verifier",
+      "discriminator": [
+        67,
+        234,
+        172,
+        169,
+        184,
+        188,
+        145,
+        156
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "verifier",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  101,
+                  114,
+                  105,
+                  102,
+                  105,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              }
+            ]
+          }
+        },
+        {
+          "name": "sgt_claim",
+          "docs": [
+            "One claim per device-token mint: moving the token to another wallet",
+            "does not allow a second registration."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  103,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "device_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "device_mint",
+          "docs": [
+            "TokenGroupMember extension in `verify_device_token`."
+          ]
+        },
+        {
+          "name": "device_token_account",
+          "docs": [
+            "owned by `authority` holding exactly 1 `device_mint` token."
+          ]
+        },
+        {
+          "name": "stake_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority_token",
+          "writable": true
+        },
+        {
+          "name": "usdc_mint"
+        },
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "resolve_question",
+      "discriminator": [
+        52,
+        32,
+        224,
+        179,
+        180,
+        8,
+        0,
+        246
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "question",
+          "writable": true
+        },
+        {
+          "name": "escrow",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  115,
+                  99,
+                  114,
+                  111,
+                  119
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "question"
+              }
+            ]
+          }
+        },
+        {
+          "name": "requester_token",
+          "writable": true
+        },
+        {
+          "name": "treasury",
+          "writable": true
+        },
+        {
+          "name": "cranker",
+          "signer": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "reveal_answer",
+      "discriminator": [
+        238,
+        203,
+        43,
+        175,
+        46,
+        127,
+        5,
+        50
+      ],
+      "accounts": [
+        {
+          "name": "question",
+          "writable": true
+        },
+        {
+          "name": "commitment",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  109,
+                  109,
+                  105,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "question"
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "signer": true
+        }
+      ],
+      "args": [
+        {
+          "name": "answer",
+          "type": "u8"
+        },
+        {
+          "name": "evidence_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "salt",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "update_config",
+      "discriminator": [
+        29,
+        158,
+        252,
+        191,
+        10,
+        83,
+        219,
+        99
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "treasury"
+        },
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "params",
+          "type": {
+            "defined": {
+              "name": "ConfigParams"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "withdraw_stake",
+      "discriminator": [
+        153,
+        8,
+        22,
+        138,
+        105,
+        176,
+        87,
+        66
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "verifier",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  101,
+                  114,
+                  105,
+                  102,
+                  105,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              }
+            ]
+          }
+        },
+        {
+          "name": "stake_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority_token",
+          "writable": true
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "verifier"
+          ]
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Commitment",
+      "discriminator": [
+        61,
+        112,
+        129,
+        128,
+        24,
+        147,
+        77,
+        87
+      ]
+    },
+    {
+      "name": "Config",
+      "discriminator": [
+        155,
+        12,
+        170,
+        224,
+        30,
+        250,
+        204,
+        130
+      ]
+    },
+    {
+      "name": "Fact",
+      "discriminator": [
+        143,
+        81,
+        227,
+        159,
+        73,
+        5,
+        27,
+        26
+      ]
+    },
+    {
+      "name": "Question",
+      "discriminator": [
+        111,
+        22,
+        150,
+        220,
+        181,
+        122,
+        118,
+        127
+      ]
+    },
+    {
+      "name": "SgtClaim",
+      "discriminator": [
+        183,
+        0,
+        102,
+        153,
+        41,
+        89,
+        222,
+        230
+      ]
+    },
+    {
+      "name": "Verifier",
+      "discriminator": [
+        195,
+        177,
+        185,
+        71,
+        72,
+        61,
+        77,
+        112
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "AnswerCommitted",
+      "discriminator": [
+        69,
+        235,
+        42,
+        8,
+        75,
+        102,
+        55,
+        136
+      ]
+    },
+    {
+      "name": "AnswerRevealed",
+      "discriminator": [
+        108,
+        185,
+        191,
+        223,
+        25,
+        20,
+        238,
+        193
+      ]
+    },
+    {
+      "name": "ConfigUpdated",
+      "discriminator": [
+        40,
+        241,
+        230,
+        122,
+        11,
+        19,
+        198,
+        194
+      ]
+    },
+    {
+      "name": "EvidenceAttested",
+      "discriminator": [
+        251,
+        28,
+        22,
+        115,
+        125,
+        154,
+        228,
+        23
+      ]
+    },
+    {
+      "name": "FactRead",
+      "discriminator": [
+        247,
+        244,
+        179,
+        249,
+        213,
+        223,
+        248,
+        250
+      ]
+    },
+    {
+      "name": "FactWritten",
+      "discriminator": [
+        50,
+        201,
+        232,
+        74,
+        86,
+        210,
+        116,
+        224
+      ]
+    },
+    {
+      "name": "QuestionCancelled",
+      "discriminator": [
+        17,
+        60,
+        255,
+        149,
+        225,
+        125,
+        212,
+        78
+      ]
+    },
+    {
+      "name": "QuestionPosted",
+      "discriminator": [
+        132,
+        76,
+        23,
+        143,
+        186,
+        180,
+        235,
+        229
+      ]
+    },
+    {
+      "name": "QuestionResolved",
+      "discriminator": [
+        74,
+        141,
+        0,
+        82,
+        29,
+        11,
+        142,
+        187
+      ]
+    },
+    {
+      "name": "StakeWithdrawn",
+      "discriminator": [
+        33,
+        120,
+        159,
+        58,
+        140,
+        255,
+        174,
+        79
+      ]
+    },
+    {
+      "name": "VerifierPaid",
+      "discriminator": [
+        2,
+        148,
+        150,
+        221,
+        40,
+        202,
+        191,
+        1
+      ]
+    },
+    {
+      "name": "VerifierRegistered",
+      "discriminator": [
+        203,
+        97,
+        26,
+        57,
+        161,
+        104,
+        177,
+        144
+      ]
+    },
+    {
+      "name": "VerifierSlashed",
+      "discriminator": [
+        41,
+        11,
+        233,
+        16,
+        87,
+        34,
+        95,
+        136
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "Unauthorized",
+      "msg": "Signer is not allowed to do this"
+    },
+    {
+      "code": 6001,
+      "name": "InvalidConfig",
+      "msg": "Invalid config parameters"
+    },
+    {
+      "code": 6002,
+      "name": "InvalidQuestion",
+      "msg": "Invalid question parameters"
+    },
+    {
+      "code": 6003,
+      "name": "QuestionNotOpen",
+      "msg": "Question is not open"
+    },
+    {
+      "code": 6004,
+      "name": "CommitPhaseClosed",
+      "msg": "Commit phase is closed"
+    },
+    {
+      "code": 6005,
+      "name": "RevealPhaseNotOpen",
+      "msg": "Reveal phase has not started"
+    },
+    {
+      "code": 6006,
+      "name": "RevealPhaseClosed",
+      "msg": "Reveal phase is closed"
+    },
+    {
+      "code": 6007,
+      "name": "TooManyCommits",
+      "msg": "Question already has the maximum number of commitments"
+    },
+    {
+      "code": 6008,
+      "name": "NotEnoughCommits",
+      "msg": "Not enough commitments to reveal"
+    },
+    {
+      "code": 6009,
+      "name": "CommitmentMismatch",
+      "msg": "Revealed values do not match the commitment"
+    },
+    {
+      "code": 6010,
+      "name": "InvalidAnswer",
+      "msg": "Answer must be 0 (NO), 1 (YES) or 2 (CAN'T TELL)"
+    },
+    {
+      "code": 6011,
+      "name": "AlreadyRevealed",
+      "msg": "Commitment already revealed"
+    },
+    {
+      "code": 6012,
+      "name": "AlreadyAttested",
+      "msg": "Evidence already attested"
+    },
+    {
+      "code": 6013,
+      "name": "NotRevealed",
+      "msg": "Commitment not revealed yet"
+    },
+    {
+      "code": 6014,
+      "name": "NotResolvable",
+      "msg": "Question cannot be resolved yet"
+    },
+    {
+      "code": 6015,
+      "name": "InvalidRemainingAccounts",
+      "msg": "Remaining accounts do not match the question's commitments"
+    },
+    {
+      "code": 6016,
+      "name": "DeviceTokenInvalid",
+      "msg": "Device token is not a valid member of the configured group"
+    },
+    {
+      "code": 6017,
+      "name": "RequesterCannotVerify",
+      "msg": "Requester cannot verify their own question"
+    },
+    {
+      "code": 6018,
+      "name": "InsufficientStake",
+      "msg": "Verifier stake is below the minimum"
+    },
+    {
+      "code": 6019,
+      "name": "FactExpired",
+      "msg": "Fact has expired"
+    },
+    {
+      "code": 6020,
+      "name": "FactNotRecordable",
+      "msg": "Fact already recorded or question not resolved with a YES/NO answer"
+    },
+    {
+      "code": 6021,
+      "name": "ActiveCommitments",
+      "msg": "Verifier has active commitments"
+    },
+    {
+      "code": 6022,
+      "name": "CannotCancel",
+      "msg": "Question can only be cancelled before any commitment"
+    },
+    {
+      "code": 6023,
+      "name": "MathOverflow",
+      "msg": "Arithmetic overflow"
+    }
+  ],
+  "types": [
+    {
+      "name": "AnswerCommitted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "question",
+            "type": "pubkey"
+          },
+          {
+            "name": "verifier",
+            "type": "pubkey"
+          },
+          {
+            "name": "commits",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "AnswerRevealed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "question",
+            "type": "pubkey"
+          },
+          {
+            "name": "verifier",
+            "type": "pubkey"
+          },
+          {
+            "name": "answer",
+            "type": "u8"
+          },
+          {
+            "name": "evidence_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Attestation",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Pending"
+          },
+          {
+            "name": "Passed"
+          },
+          {
+            "name": "Failed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Commitment",
+      "docs": [
+        "PDA [\"commit\", question, verifier_authority]."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "question",
+            "type": "pubkey"
+          },
+          {
+            "name": "verifier",
+            "docs": [
+              "Verifier authority (wallet), not the Verifier PDA."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "commitment",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "committed_at",
+            "type": "i64"
+          },
+          {
+            "name": "revealed",
+            "type": "bool"
+          },
+          {
+            "name": "answer",
+            "type": "u8"
+          },
+          {
+            "name": "evidence_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "attestation",
+            "type": {
+              "defined": {
+                "name": "Attestation"
+              }
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Config",
+      "docs": [
+        "Global settings. PDA [\"config\"]."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "attestor",
+            "docs": [
+              "Only key allowed to mark evidence Passed/Failed."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "usdc_mint",
+            "docs": [
+              "Payment mint (devnet: tUSDC test mint)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "treasury",
+            "docs": [
+              "Token account receiving fees, slashes and the protocol share of fact reads."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "sgt_group",
+            "docs": [
+              "Token-2022 group that verifier device tokens must belong to.",
+              "Mainnet: Seeker Genesis Token group. Devnet: our mock group."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "require_sgt",
+            "type": "bool"
+          },
+          {
+            "name": "min_stake",
+            "type": "u64"
+          },
+          {
+            "name": "slash_bps",
+            "type": "u16"
+          },
+          {
+            "name": "fee_bps",
+            "type": "u16"
+          },
+          {
+            "name": "royalty_bps",
+            "type": "u16"
+          },
+          {
+            "name": "max_verifiers",
+            "type": "u8"
+          },
+          {
+            "name": "quorum",
+            "type": "u8"
+          },
+          {
+            "name": "attest_grace_secs",
+            "docs": [
+              "After the reveal deadline, the attestor gets this long before anyone may force-resolve."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ConfigParams",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "attestor",
+            "type": "pubkey"
+          },
+          {
+            "name": "sgt_group",
+            "type": "pubkey"
+          },
+          {
+            "name": "require_sgt",
+            "type": "bool"
+          },
+          {
+            "name": "min_stake",
+            "type": "u64"
+          },
+          {
+            "name": "slash_bps",
+            "type": "u16"
+          },
+          {
+            "name": "fee_bps",
+            "type": "u16"
+          },
+          {
+            "name": "royalty_bps",
+            "type": "u16"
+          },
+          {
+            "name": "max_verifiers",
+            "type": "u8"
+          },
+          {
+            "name": "quorum",
+            "type": "u8"
+          },
+          {
+            "name": "attest_grace_secs",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ConfigUpdated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "attestor",
+            "type": "pubkey"
+          },
+          {
+            "name": "sgt_group",
+            "type": "pubkey"
+          },
+          {
+            "name": "require_sgt",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "EvidenceAttested",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "question",
+            "type": "pubkey"
+          },
+          {
+            "name": "verifier",
+            "type": "pubkey"
+          },
+          {
+            "name": "passed",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Fact",
+      "docs": [
+        "Verified, expiring answer. PDA [\"fact\", fact_key]."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "fact_key",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "template",
+            "type": "u8"
+          },
+          {
+            "name": "answer",
+            "type": "u8"
+          },
+          {
+            "name": "source_question",
+            "type": "pubkey"
+          },
+          {
+            "name": "verifiers",
+            "type": {
+              "array": [
+                "pubkey",
+                2
+              ]
+            }
+          },
+          {
+            "name": "evidence_hash_a",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "evidence_hash_b",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "verified_at",
+            "type": "i64"
+          },
+          {
+            "name": "expires_at",
+            "type": "i64"
+          },
+          {
+            "name": "read_price",
+            "type": "u64"
+          },
+          {
+            "name": "reads",
+            "type": "u32"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "FactRead",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "fact",
+            "type": "pubkey"
+          },
+          {
+            "name": "reader",
+            "type": "pubkey"
+          },
+          {
+            "name": "price",
+            "type": "u64"
+          },
+          {
+            "name": "royalty_each",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "FactWritten",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "fact",
+            "type": "pubkey"
+          },
+          {
+            "name": "fact_key",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "answer",
+            "type": "u8"
+          },
+          {
+            "name": "expires_at",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PostQuestionParams",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "u64"
+          },
+          {
+            "name": "template",
+            "type": "u8"
+          },
+          {
+            "name": "content_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "fact_key",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "lat_e6",
+            "type": "i32"
+          },
+          {
+            "name": "lon_e6",
+            "type": "i32"
+          },
+          {
+            "name": "radius_m",
+            "type": "u32"
+          },
+          {
+            "name": "bounty_per_verifier",
+            "type": "u64"
+          },
+          {
+            "name": "read_price",
+            "type": "u64"
+          },
+          {
+            "name": "fact_ttl_secs",
+            "type": "i64"
+          },
+          {
+            "name": "commit_secs",
+            "type": "i64"
+          },
+          {
+            "name": "reveal_secs",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Question",
+      "docs": [
+        "PDA [\"question\", requester, id_le_bytes]. Escrow: token account PDA [\"escrow\", question]."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "requester",
+            "type": "pubkey"
+          },
+          {
+            "name": "id",
+            "type": "u64"
+          },
+          {
+            "name": "template",
+            "type": "u8"
+          },
+          {
+            "name": "content_hash",
+            "docs": [
+              "sha256 of the canonical question JSON stored off-chain."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "fact_key",
+            "docs": [
+              "sha256(template ‖ canonical subject id), keys the resulting Fact."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "lat_e6",
+            "type": "i32"
+          },
+          {
+            "name": "lon_e6",
+            "type": "i32"
+          },
+          {
+            "name": "radius_m",
+            "type": "u32"
+          },
+          {
+            "name": "bounty_per_verifier",
+            "type": "u64"
+          },
+          {
+            "name": "read_price",
+            "type": "u64"
+          },
+          {
+            "name": "fact_ttl_secs",
+            "type": "i64"
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "commit_deadline",
+            "type": "i64"
+          },
+          {
+            "name": "reveal_deadline",
+            "type": "i64"
+          },
+          {
+            "name": "max_verifiers",
+            "docs": [
+              "Snapshotted from Config at post time."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "quorum",
+            "type": "u8"
+          },
+          {
+            "name": "commits",
+            "type": "u8"
+          },
+          {
+            "name": "reveals",
+            "type": "u8"
+          },
+          {
+            "name": "attested",
+            "type": "u8"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "QuestionStatus"
+              }
+            }
+          },
+          {
+            "name": "answer",
+            "type": "u8"
+          },
+          {
+            "name": "winners",
+            "type": {
+              "array": [
+                "pubkey",
+                2
+              ]
+            }
+          },
+          {
+            "name": "winner_evidence_a",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "winner_evidence_b",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "fact_recorded",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "escrow_bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "QuestionCancelled",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "question",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "QuestionPosted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "question",
+            "type": "pubkey"
+          },
+          {
+            "name": "requester",
+            "type": "pubkey"
+          },
+          {
+            "name": "template",
+            "type": "u8"
+          },
+          {
+            "name": "fact_key",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "bounty_per_verifier",
+            "type": "u64"
+          },
+          {
+            "name": "commit_deadline",
+            "type": "i64"
+          },
+          {
+            "name": "reveal_deadline",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "QuestionResolved",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "question",
+            "type": "pubkey"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "QuestionStatus"
+              }
+            }
+          },
+          {
+            "name": "answer",
+            "type": "u8"
+          },
+          {
+            "name": "refunded",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "QuestionStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Open"
+          },
+          {
+            "name": "Revealing"
+          },
+          {
+            "name": "Resolved"
+          },
+          {
+            "name": "Unresolved"
+          },
+          {
+            "name": "Cancelled"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SgtClaim",
+      "docs": [
+        "One per device-token mint, so one device = one verifier. PDA [\"sgt\", device_mint]."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "verifier",
+            "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "StakeWithdrawn",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "verifier",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Verifier",
+      "docs": [
+        "PDA [\"verifier\", authority]. Stake lives in token account PDA [\"stake\", authority]."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "device_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "stake",
+            "type": "u64"
+          },
+          {
+            "name": "reputation",
+            "type": "i32"
+          },
+          {
+            "name": "jobs_done",
+            "type": "u32"
+          },
+          {
+            "name": "jobs_failed",
+            "type": "u32"
+          },
+          {
+            "name": "active_commits",
+            "type": "u16"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "vault_bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "VerifierPaid",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "question",
+            "type": "pubkey"
+          },
+          {
+            "name": "verifier",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "VerifierRegistered",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "verifier",
+            "type": "pubkey"
+          },
+          {
+            "name": "device_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "stake",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "VerifierSlashed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "question",
+            "type": "pubkey"
+          },
+          {
+            "name": "verifier",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -84,34 +84,41 @@ sequenceDiagram
 Anything off-chain that matters is **hash-anchored** on-chain (`content_hash`, `evidence_hash`), so it can't be swapped later.
 
 ## 4. Supabase data model (`supabase/migrations/0001_init.sql`)
-- `questions` — `id uuid pk`, `onchain_pubkey text unique`, `requester text`, `template int`, `subject_url text`, `subject_key text` (fact_key hex), `question_text text`, `extracted jsonb`, `location geography(Point,4326)`, `radius_m int`, `bounty numeric`, `status text`, `ladder_step text`, `created_at timestamptz`.
-- `ladder_events` — `id`, `question_id fk`, `step text` (`web|call|human|attest|resolve|fact_read`), `status text`, `payload jsonb`, `tx_sig text`, `created_at`. **Realtime enabled** (drives the console timeline).
-- `verifiers` — `wallet text pk`, `device_mint text unique`, `last_location geography`, `push_token text`, `reputation int`, `registered_tx text`.
-- `commitments` — `question_id`, `verifier`, `commitment_hex`, `photo_path`, `evidence jsonb`, `evidence_hash_hex`, `revealed bool`, `attestation text`, `attest_reason text`.
-- `facts` — `fact_key text pk`, `onchain_pubkey`, `answer int`, `evidence_bundle jsonb`, `expires_at`, `reads int`.
-- `calls` — `id`, `question_id`, `conversation_id`, `to_number`, `status`, `transcript jsonb`, `data jsonb`, `recording_url`.
-- RPC `nearby_questions(lat double, lon double, max_km double)` using `ST_DWithin`.
-- Storage bucket `evidence` (private). App uploads via signed upload URLs issued by the server; the console gets signed read URLs only after a question is resolved.
-- RLS: public read on `questions` (minus phone numbers), `ladder_events`, `facts` (minus evidence bundle); writes only via server (service role).
+| Table | Contents | Who reads it |
+|---|---|---|
+| `questions` | ladder `stage` (web, calling, human, answered, resolved, unresolved, failed), subject URL, `fact_key`, extracted listing JSON, call result, location (PostGIS), on-chain pubkey/status/deadlines/counters, answer + `answered_by` | public (anon) |
+| `question_private` | owner phone + ElevenLabs `call_id` | server only |
+| `ladder_events` | every step of the timeline, with tx signatures; **Realtime** | public |
+| `verifiers` | wallet, device mint, last location (display only; the program is the source of truth) | public |
+| `commitments` | evidence JSON, evidence hash, photo path, attestation result + checks | server only |
+| `facts` / `fact_bundles` / `fact_reads` | Fact mirror; the paid evidence bundle (server only); read receipts | public / server / public |
+
+RPCs: `nearby_questions(lat, lon, km)` (ST_DWithin, nearest first) · `try_lock_question(id, secs)` / `unlock_question(id)` (per-question lock so concurrent ticks never double-send a transaction) · `increment_fact_reads(key)`.
+Storage: private bucket `evidence`. Photos are uploaded through the server (wallet-signed), read by the attestor, and only exposed as short-lived signed URLs to an agent that has paid `read_fact`.
 
 ## 5. Server API (Next.js `web/app/api/*`)
 | Route | Purpose |
 |---|---|
-| `POST /api/ask` | start the ladder for `{url, template, question}` |
-| `POST /api/elevenlabs/webhook` | post-call webhook (verify HMAC), store data fields, continue ladder |
-| `POST /api/evidence/upload-url` | signed upload URL for a verifier photo (requires SIWS session) |
-| `POST /api/evidence/submit` | store evidence JSON + photo path after commit tx |
-| `POST /api/attest` | run checks for revealed commitments, send `attest_evidence` txs |
-| `POST /api/crank/resolve` | call `resolve_question` with the right remaining accounts |
-| `POST /api/fact/bundle` | return evidence bundle after verifying a `read_fact` tx signature |
-| `POST /api/siws/verify` | verify Sign-In-With-Solana payload; off-chain device-token check (mainnet SGT via Helius) |
+| `POST /api/ask` | start the ladder `{url, question?, lat?, lon?, phone?}`: Fact reuse → Firecrawl → call or humans |
+| `POST /api/tick` | idempotent advance: poll the call, mirror on-chain commits/reveals, attest, resolve, record the Fact |
+| `GET /api/questions`, `GET /api/questions/[id]` | recent questions; one question + its timeline |
+| `GET /api/questions/nearby?lat&lon&km` | open jobs for the app, with the current phase (commit / reveal / closed) |
+| `POST /api/evidence/upload` | photo + evidence; checks the photo hash, evidence hash and a wallet signature over `nazar-evidence:<question>:<evidence_hash>` |
+| `POST /api/evidence/revealed` | the app nudges after commit/reveal so the timeline and attestor react immediately |
+| `POST /api/elevenlabs/webhook` | post-call webhook (HMAC `ElevenLabs-Signature`), applies the call outcome |
+| `GET /api/facts`, `POST /api/facts/buy` | Fact list; the second agent pays `read_fact` and gets the bundle with on-chain hash checks |
+| `GET /api/config` | program ID, mint, device group, RPC for the app (so the APK needs no rebuild after a redeploy) |
+| `POST /api/verifiers` | the app reports registration (display only) |
 
-## 6. Attestor checks (in order; any failure → `Failed` with a reason)
-1. `sha256(photo) == evidence.photo_sha256` and `sha256(evidence) == revealed evidence_hash`.
-2. GPS distance from question location ≤ `radius_m` (+ accuracy margin).
-3. `captured_at` within the commit window.
-4. Photo hash not reused across commitments (unique index).
-5. Vision model: read the nameplate/sign text; fuzzy-match to the expected `building_name` from the web/call rungs (token-set ratio ≥ 0.7); confirm the image is a real outdoor/building shot, not a screen photo.
+## 6. Driving the ladder without cron
+Vercel functions are short-lived, so nothing waits. `ask()` runs the cheap rungs immediately; afterwards every open console tab and the app call `POST /api/tick` (every ~5 s, and right after each commit/reveal). `tick()` takes a per-question lock in Postgres, does whatever is due (poll the call, attest new reveals, resolve when ready, record the Fact) and releases the lock. Ticks are idempotent: on-chain state is the source of truth, and the program rejects double attests and double resolves anyway.
 
-## 7. Environment variables (`.env.example`)
-See the root `.env.example`. App vars use the `EXPO_PUBLIC_` prefix; server-only secrets never ship in the APK.
+## 7. Attestor checks (in order; any failure → `Failed` with a reason, recorded on-chain)
+1. Evidence uploaded, `sha256(evidence) ==` the revealed `evidence_hash`.
+2. Stored photo `sha256 ==` `evidence.photo_sha256` (and the photo hash is unique across all commitments).
+3. GPS distance from the question location ≤ `radius_m` + accuracy margin (≤ 50 m).
+4. `captured_at` within the question's window (±2 min).
+5. Vision model (`web/lib/vision.ts`, Gemini / Anthropic / OpenAI): reads the nameplate, flags screen/print photos; token-set similarity with the expected building name ≥ 0.5. The **answer must agree with the evidence**: YES needs a matching nameplate, NO needs a non-matching one.
+
+## 8. Environment variables
+See the root `.env.example`. The app needs only `EXPO_PUBLIC_API_BASE_URL`; server-only secrets never ship in the APK.

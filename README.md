@@ -8,7 +8,7 @@ Tracks: Best App Overall on Solana · Best Agentic App · Best Seeker Mobile App
 
 | | |
 |---|---|
-| **Program ID (devnet)** | `TBD after M1 deploy` |
+| **Program ID (devnet)** | `TBD after devnet deploy` |
 | **Live agent console** | `TBD (Vercel)` |
 | **Android APK** | `TBD (GitHub Release)` |
 | **Demo video (< 3 min)** | `TBD` |
@@ -24,85 +24,99 @@ AI agents can read the web, but they can't see the street. In Mumbai a rental li
 ## How it works
 ```mermaid
 flowchart LR
-  Q[Agent asks a question<br/>+ listing URL] --> W{Rung 1: Web<br/>Firecrawl}
-  W -- answered --> R[Answer]
+  Q[Agent asks a question<br/>+ listing URL] --> F0{Rung 0: valid Fact<br/>on-chain?}
+  F0 -- yes --> R0[Buy the Fact<br/>80% royalty to verifiers]
+  F0 -- no --> W{Rung 1: Web<br/>Firecrawl}
+  W -- page says rented --> R1[Answer ≈ ₹0]
   W -- unclear --> C{Rung 2: Call<br/>ElevenLabs agent, Hindi}
-  C --> H[Rung 3: Humans<br/>USDC bounty escrowed on Solana]
-  H --> V1[Seeker phone #1<br/>commit hash]
-  H --> V2[Seeker phone #2<br/>commit hash]
-  V1 & V2 --> RV[Reveal + attest<br/>GPS + nameplate check]
-  RV --> P[Program pays agreeing verifiers<br/>writes a 7-day Fact]
-  P --> F[Later agents read the Fact<br/>80% royalty to verifiers]
+  C -- owner: rented --> R2[Answer, cents]
+  C -- owner: available --> H[Rung 3: Humans<br/>USDC bounty escrowed on Solana]
+  H --> V1[Phone #1<br/>commit hash]
+  H --> V2[Phone #2<br/>commit hash]
+  V1 & V2 --> RV[Reveal → attestor checks<br/>GPS + photo hash + nameplate]
+  RV --> P[Program pays agreeing verifiers,<br/>slashes cheaters, records a 7-day Fact]
 ```
 
-1. **Web (≈ free):** Firecrawl turns the listing into structured data. If the page already answers, stop.
-2. **Call (cents):** an ElevenLabs voice agent phones the owner in Hindi and returns structured fields.
-3. **Humans (a small bounty):** the agent escrows USDC on-chain; two nearby verifiers photograph the building nameplate in-app, **commit** a hash, then **reveal**. They're paid only if their attested answers agree.
-4. **Reuse:** the result is an on-chain **Fact** with an expiry. The next agent pays a small fee for the evidence bundle, and 80% goes back to the original verifiers.
+1. **Fact (cheapest):** if someone already verified this listing and the Fact hasn't expired, the agent buys it; 80% goes to the original verifiers.
+2. **Web (≈ free):** Firecrawl turns the listing into structured data. If the page already says "rented", stop.
+3. **Call (cents):** an ElevenLabs voice agent phones the owner in Hindi and returns structured fields. "Rented" ends it.
+4. **Humans (a small bounty):** the agent escrows USDC on-chain; two nearby verifiers photograph the building nameplate in the app, **commit** a hash, then **reveal**. They're paid only if their attested answers agree.
 
 ## The mechanism (why it's hard to fake)
-- **One device, one verifier:** registration requires a Token-2022 device token in the Seeker Genesis Token group; a `SgtClaim` PDA per token mint means moving the token to a new wallet doesn't let you register twice.
+- **One device, one verifier:** registration requires a Token-2022 device token in the **Seeker Genesis Token** group. A `SgtClaim` PDA per token mint means moving the token to a new wallet doesn't let you register twice.
 - **No copying:** `commitment = sha256(question ‖ verifier_pubkey ‖ answer ‖ evidence_hash ‖ salt)`. Copying another verifier's hash fails at reveal; photos stay in a private bucket until reveals close.
-- **Evidence, not vibes:** in-app capture only; GPS and timestamp inside the evidence hash; the attestor checks distance and reads the nameplate against the listing.
-- **Skin in the game:** verifiers stake; non-revealers, contradicting answers and failed evidence are slashed.
+- **Evidence, not vibes:** camera-only capture; GPS and capture time are inside the evidence hash; the attestor checks the photo hash, the distance (≤ 150 m), the time window, and reads the nameplate with a vision model. A YES with a nameplate that doesn't match (or a NO with one that does) fails.
+- **Skin in the game:** verifiers stake 1 tUSDC; no-shows, contradicting answers and failed evidence are slashed.
+- **The attestor can't steal:** its only power is marking evidence Passed/Failed. Every payout, slash and refund is decided by the program.
 
-Full details: [`docs/PROGRAM_SPEC.md`](docs/PROGRAM_SPEC.md) · [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md)
+Spec: [`docs/PROGRAM_SPEC.md`](docs/PROGRAM_SPEC.md) · Threats: [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md) · Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 
 ## Why Solana
 - **Micro-bounties only work with sub-cent fees:** a ₹49 job can't pay ₹100 in gas.
 - **Seeker Genesis Token** gives one-device identity without KYC.
-- **Mobile Wallet Adapter + Seed Vault:** every commit is signed on the device that took the photo.
+- **Mobile Wallet Adapter / Seed Vault:** every commit is signed on the phone that took the photo.
 - Escrow, slashing, royalties and the Fact registry are one composable program any agent can call.
+
+## What's in the repo
+| Part | Where | What |
+|---|---|---|
+| Solana program (Rust, Anchor 0.32) | `programs/nazar/` | config, verifier registration with Token-2022 group check, question escrow, commit, reveal, attest, resolve (pay/slash/refund), record + read Facts |
+| Android app (Expo SDK 58, React Native) | `app/` | Solana Mobile **Expo Web3.js Wallet** template: MWA connect + Sign-In With Solana; Nazar adds device-token registration, nearby jobs with local notifications, camera + GPS evidence, commit/reveal transactions built in `app/utils/nazar-program.ts` |
+| Agent console + API (Next.js 16) | `web/` | the cost ladder (`web/lib/ladder.ts`), chain client, attestor, ElevenLabs webhook, Fact explorer, labeled demo listing |
+| Database | `supabase/migrations/0001_init.sql` | Postgres + PostGIS dispatch, Realtime timeline, private evidence storage, RLS |
+| Scripts | `scripts/` | devnet setup, full-lifecycle smoke test, cross-component integration test |
 
 ## Sponsor integrations
 | Sponsor | What it does in Nazar | Code |
 |---|---|---|
-| **Firecrawl** | Rung 1: scrapes the listing into JSON (building, locality, availability, contact) | `web/lib/firecrawl.ts` *(M3)* |
-| **ElevenLabs** | Rung 2: Agents outbound call in Hindi with data-collection fields + post-call webhook | `web/lib/elevenlabs.ts`, `web/app/api/elevenlabs/webhook` *(M3)* |
-| **Supabase** | PostGIS dispatch of nearby jobs, Realtime ladder timeline, private evidence Storage | `supabase/migrations/` *(M3)* |
-| **Solana Mobile** | Native Expo app, MWA connect/sign, SIWS, device-token check, camera + GPS | `app/` *(M2)* |
+| **Firecrawl** | Rung 1: `POST /v2/scrape` with a JSON schema turns the listing into building, locality, rent, availability, contact, coordinates | `web/lib/firecrawl.ts` |
+| **ElevenLabs** | Rung 2: Agents outbound call (Twilio) in Hindi with dynamic variables + data-collection fields; HMAC-verified post-call webhook, with polling fallback | `web/lib/elevenlabs.ts`, `web/app/api/elevenlabs/webhook/route.ts`, `docs/ELEVENLABS_AGENT.md` |
+| **Supabase** | PostGIS `nearby_questions()` dispatch, Realtime `ladder_events` feed for the console, private `evidence` Storage bucket, RLS, row-lock RPC so two consoles never double-send a transaction | `supabase/migrations/0001_init.sql`, `web/lib/supabase.ts` |
+| **Solana Mobile** | Native Expo app from the official template; MWA connect/sign, SIWS, Seeker Genesis Token-style device check, camera, GPS, notifications | `app/` |
+
+## Verification we ran
+- **Program:** 13/13 Anchor tests (`tests/nazar.ts`): happy path, copy attack, wrong salt, late commit, quorum vs dissent, no-show slash, failed-evidence slash, device-token group check, one device per verifier, cancel rules, royalty split, double-resolve, attestor-only.
+- **App ↔ server ↔ program:** `scripts/integration-local.ts` runs two "phones" with the Android app's own instruction builders and hashing against the server's chain client on a local validator: register → commit → reveal → attest → resolve (both paid) → record Fact → second agent buys it. Evidence hashes and commitments match byte for byte.
+- **Server helpers:** `web/scripts/unit.ts`: webhook HMAC (valid/tampered/stale), call parsing (Hindi "haan"), nameplate matching, MWA signature slicing, distance.
+- **Builds:** `anchor build`, `next build`, `tsc` for app and web, and a Metro/Hermes Android bundle (`expo export -p android`).
 
 ## Threat model (summary)
-Sybil → one registration per device token. Copying → key-bound commit-reveal. Collusion → independent evidence checks + stake + reputation. GPS spoofing → in-app capture + nameplate check (Key Attestation on the roadmap). Single attestor → can only mark Passed/Failed, can't move funds; multi-attestor on the roadmap. See [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md).
+Sybil → one registration per device token. Copying → key-bound commit-reveal. Collusion → independent evidence checks + stake + reputation. GPS spoofing → camera-only capture + nameplate check (Key Attestation on the roadmap). Single attestor → can only mark Passed/Failed, can't move funds; multi-attestor on the roadmap. Unwanted AI calls → only the number the requester types or the demo owner; scraped numbers are never auto-dialed. See [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md).
 
 ## What's real vs mocked
-*(Kept honest; updated as we build.)*
 | Part | Status |
 |---|---|
-| Nazar program | Real Anchor program, **13/13 tests passing** (`tests/nazar.ts`); devnet deploy: TBD |
-| Payment token | Devnet test mint `tUSDC` (6 decimals), not Circle USDC |
-| Device-token check | Real Token-2022 group check in the program; **devnet uses a mock group we created** (SGT only exists on mainnet); mainnet SGT group in config |
-| Attestor | Single server key (MVP); multi-attestor is roadmap |
-| Listing | TBD (real listing or our labeled demo listing page) |
+| Nazar program | Real; tested; devnet deploy: TBD |
+| Payment token | Devnet test mint **tUSDC** (6 decimals), not Circle USDC |
+| Device-token check | Real Token-2022 group check in the program. **Devnet uses a mock group we created** because the Seeker Genesis Token only exists on mainnet; the mainnet SGT group is wired in and selectable by config |
+| Attestor | One server key (MVP). Vision check runs when `VISION_PROVIDER` is set; otherwise hash, GPS and time checks only (the timeline says which) |
+| Listing | TBD: real listing or our **labeled** demo listing page (`/demo/listing/...`) |
+| Phone call | Real ElevenLabs call to a teammate playing the owner |
 
 ## On-chain proof
 *(Filled by `npx tsx scripts/smoke-devnet.ts` after the devnet deploy: Explorer links for register → post → commit ×2 → reveal ×2 → attest ×2 → resolve → record_fact → read_fact.)*
 
-## Run it locally
+## Run it
+Step-by-step runbooks: [program + devnet](docs/RUNBOOK_DEVNET.md) · [server + Supabase + Vercel](docs/RUNBOOK_SERVER.md) · [Android app](docs/RUNBOOK_APP.md) · [ElevenLabs agent](docs/ELEVENLABS_AGENT.md)
 ```bash
-# 1. program
-anchor build && anchor test
-anchor deploy --provider.cluster devnet
-npx tsx scripts/setup-devnet.ts --verifier <PHONE_PUBKEY>   # tUSDC mint, mock device group, config, fund phones
-npx tsx scripts/smoke-devnet.ts        # full lifecycle, prints Explorer links
+# program
+npm install && anchor build && anchor test
+anchor keys sync && anchor build && anchor deploy --provider.cluster devnet && ./scripts/sync-idl.sh
+npx tsx scripts/setup-devnet.ts --verifier <PHONE_PUBKEY> --verifier <PHONE_PUBKEY>
+npx tsx scripts/smoke-devnet.ts                     # prints Explorer links
 
-# 2. database
-supabase db push                       # applies supabase/migrations
+# database: paste supabase/migrations/0001_init.sql into the Supabase SQL editor
 
-# 3. web console + API
-cp .env.example web/.env.local         # fill values
-cd web && npm i && npm run dev
+# web console + API
+cp .env.example web/.env.local && cd web && npm install && npm run dev
 
-# 4. verifier app (Android)
-cd app && npm i && npx expo run:android
+# Android app
+cd app && npm install && echo "EXPO_PUBLIC_API_BASE_URL=https://<web-url>" > .env && npx expo run:android
 ```
 
 ## How Nazar differs
-- **RentAHuman:** a marketplace for human labour; verification is the open problem. Nazar is a *verification protocol*: device-unique verifiers, commit-reveal, stake, attested evidence, reusable Facts.
+- **RentAHuman:** a marketplace for human labour where verification is the open problem. Nazar is a *verification protocol*: device-unique verifiers, commit-reveal, stake, attested evidence, reusable Facts.
 - **Kavach (ETHGlobal Mumbai):** agents hire workers over x402; no device-level proof or reusable facts.
-
-## Repo layout
-`programs/nazar` (Anchor) · `tests/` · `app/` (Expo verifier app) · `web/` (Next.js console + API) · `supabase/` · `scripts/` · `docs/`
 
 ## Team
 TBD

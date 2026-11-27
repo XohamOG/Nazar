@@ -34,10 +34,16 @@ nazar/
 │  └─ DEMO_SCRIPT.md         ← 3-min and 2-min video scripts, shot list
 ├─ programs/nazar/           ← Anchor program (Rust)
 ├─ tests/                    ← program tests (TypeScript, anchor test)
-├─ app/                      ← Expo (React Native) verifier app, Solana Mobile template, MWA
-├─ web/                      ← Next.js agent console + fact explorer + API routes (orchestrator, attestor, webhooks)
-├─ supabase/migrations/      ← Postgres + PostGIS schema, RLS, RPCs
-└─ scripts/                  ← devnet setup: test USDC mint, mock SGT group, seed data
+├─ app/                      ← Expo SDK 58 verifier app (Solana Mobile `expo-web3js-wallet` template, @wallet-ui MWA)
+│  ├─ components/nazar/      ← jobs, job (capture/commit/reveal), verifier registration, theme
+│  └─ utils/nazar-*.ts       ← program ix builders, hashing (must match web/lib/shared.ts), API client, secure secrets
+├─ web/                      ← Next.js 16 console + API
+│  ├─ lib/ladder.ts          ← the cost ladder + tick state machine
+│  ├─ lib/chain.ts           ← Anchor client (agent, attestor, reader wallets)
+│  ├─ lib/{firecrawl,elevenlabs,vision,supabase,shared}.ts
+│  └─ app/api/*              ← ask, tick, questions, evidence, elevenlabs webhook, facts, config, verifiers
+├─ supabase/migrations/      ← Postgres + PostGIS schema, RLS, RPCs (validated locally)
+└─ scripts/                  ← setup-devnet, smoke-devnet, integration-local, sync-idl.sh
 ```
 
 ## Stack (defaults; see DECISIONS.md for status)
@@ -65,10 +71,13 @@ anchor deploy --provider.cluster devnet
 # scripts (SOLANA_RPC_URL defaults to devnet)
 npx tsx scripts/setup-devnet.ts --verifier <PHONE_PUBKEY>
 npx tsx scripts/smoke-devnet.ts        # full lifecycle → Explorer links for README
+./scripts/sync-idl.sh                  # after any program change: copy IDL/types into web/
+SOLANA_RPC_URL=http://127.0.0.1:8899 npx tsx scripts/integration-local.ts   # app ↔ server ↔ program on localnet
 # web
-cd web && npm run dev
+cd web && npm run dev                  # needs web/.env.local (see .env.example)
+npx tsx web/scripts/unit.ts            # webhook HMAC, call parsing, nameplate matching
 # app
-cd app && npx expo run:android         # dev build on device/emulator
+cd app && npx tsc --noEmit && npx expo run:android
 ```
 
 ## Gotchas learned so far
@@ -76,6 +85,10 @@ cd app && npx expo run:android         # dev build on device/emulator
 - The local validator's clock can lag wall time: wait on `getBlockTime`, not `Date.now()` (see `smoke-devnet.ts`).
 - Token-2022 group setup needs `confirmed` commitment between steps (see `scripts/lib/nazar.ts`).
 - Resolve needs **every** commitment in `remaining_accounts` as `[commitment, verifier PDA, payee ATA, stake vault]`; `resolveRemainingAccounts()` builds it.
+
+- Hashing rules live in three places that must stay identical: `programs/nazar/src/instructions/commit.rs`, `web/lib/shared.ts`, `app/utils/nazar-crypto.ts` (+ `scripts/lib/nazar.ts`). `integration-local.ts` fails if they drift.
+- `expo install` needs Expo's API; if it's blocked, pin versions from `node_modules/expo/bundledNativeModules.json`.
+- The app's instruction builders hard-code discriminators/account order from the IDL; re-check `app/utils/nazar-program.ts` if instruction accounts change.
 
 ## When working on this repo
 - Check `docs/MILESTONES.md` for the current milestone; do the smallest thing that satisfies its acceptance criteria.

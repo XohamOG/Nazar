@@ -14,20 +14,27 @@ Blocking decisions (marked ⛔) must be settled before M1/M2 can finish.
 | D7 | Program framework | Anchor · Pinocchio · native | **Anchor 0.32.3** with Solana/Agave CLI **2.3.13** (pin these locally: `avm install 0.32.3 && avm use 0.32.3`) | DECIDED |
 | D8 | Mobile framework | Expo/React Native (Solana Mobile template) · Kotlin | **Expo RN template**: MWA comes pre-wired, and you can share TS types with the web | DEFAULT |
 | D9 | Server runtime | Next.js API routes (Vercel) · Supabase Edge Functions | **Next.js API routes**: one deploy gives both the live demo link and the API; Node SDKs for Solana/Firecrawl/ElevenLabs | DEFAULT |
-| D10 | Vision model for the attestor | whichever multimodal API key the team already has | Use the key you have; the attestor is one function behind an interface | OPEN (M0 checklist) |
+| D10 | Vision model for the attestor | Gemini · Anthropic · OpenAI | All three are implemented (`web/lib/vision.ts`); set `VISION_PROVIDER` to whichever key you have. Without one, the attestor still checks hashes, GPS and time and says vision was skipped | DECIDED |
 | D11 | Calling | ElevenLabs Agent + Twilio number · ElevenLabs SIP · prerecorded fallback | **ElevenLabs + Twilio** (trial can call verified numbers; a teammate plays the owner). Keep a recorded fallback for the video | DEFAULT |
 | D12 | Call language | Hindi · Marathi · English | **Hindi** (Marathi option in the agent prompt) | DEFAULT |
 | D13 | Device-token (SGT) check | real check + devnet mock group · off-chain only · skip | **Real on-chain group check, configurable group; devnet uses our mock group; mainnet SGT group in config**. Off-chain SGT check via SIWS + Helius in the app for real Seekers | DEFAULT |
 | D14 | Economics (devnet) | — | Stake 1 tUSDC · bounty 0.5 tUSDC/verifier (narrated as ₹49) · max 3 verifiers · quorum 2 · slash 50% of stake · fee 0% · royalty 80% · fact TTL 7 days · read price 0.05 tUSDC | DEFAULT |
 | D15 | Pollar ($350 track) | 1-hour spike then decide · skip · commit now | **Spike in M3 only if ahead of schedule.** Pollar's docs list Solana wallets + sponsored transfers, but no Indian payment rails; use = the agent's own wallet funding bounties | DEFAULT (stretch) |
 | D16 | x402 on fact reads | stretch · skip | **Stretch**: `read_fact` + bundle endpoint already gives the same demo | DEFAULT |
-| D17 | Notifications | in-app realtime + local notification · FCM push | **Realtime + local notification**; FCM is a stretch | DEFAULT |
+| D17 | Notifications | in-app polling + local notification · FCM push | **Polling + local notification + haptics** (expo-notifications, no FCM setup needed); FCM is a stretch | DECIDED |
 | D18 | Listing source | real listing site via Firecrawl · our own demo listing page · both | **Both**: try a real listing; keep a hosted demo listing page as a guaranteed fallback and label it in README | DEFAULT |
 | D19 | Name | Nazar | Keep **Nazar** (नज़र, "sight/gaze") | DEFAULT |
 | D20 | License | MIT · Apache-2.0 | **MIT** (open source is mandatory) | DEFAULT |
 | D21 | Live demo hosting | Vercel · other | **Vercel** for `web/` | DEFAULT |
 | D22 | Tracks to enter | — | Main, Agentic, Seeker, Firecrawl, ElevenLabs, Supabase, India local; Pollar only if D15 lands | DEFAULT |
 
+| D23 | App configuration | bake program ID into APK · fetch from server | **App fetches `/api/config`**; the APK only needs `EXPO_PUBLIC_API_BASE_URL`, so a program redeploy doesn't need a new APK | DECIDED |
+| D24 | Driving the ladder | cron · queue · client-driven tick | **Idempotent `POST /api/tick` with a Postgres row lock**, called by open consoles and by the app after each commit/reveal (Vercel functions are short-lived; Hobby cron is daily) | DECIDED |
+| D25 | Evidence upload auth | Supabase signed URLs · wallet-signed upload | **Wallet-signed upload through the server** (one signature per job, which also shows the MWA sign flow) | DECIDED |
+| D26 | Who gets called | any scraped number · requester-typed or demo number | **Only the number the requester types or `DEMO_OWNER_PHONE`**; scraped numbers need `ALLOW_LISTING_CALLS=true` | DECIDED |
+| D27 | Android template | old `solana-mobile-expo-template` (Expo 52) · current `solana-mobile/templates` → `expo-web3js-wallet` (Expo 58, @wallet-ui) | **Current template** | DECIDED |
+
 ## Changelog
 - 2026-11-27: initial log created.
+- 2026-11-28 03:30 IST: D10, D17 decided; D23–D27 added while building M2–M4.
 - 2026-11-27 22:45 IST: D1–D4 decided (rental listing, 3 people, 2+ Android phones, GitHub + local). D7 pinned to Anchor 0.32.3 / Agave 2.3.13.

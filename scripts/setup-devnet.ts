@@ -35,6 +35,7 @@ async function main() {
 
   const attestor = namedKeypair("attestor");
   const agent = namedKeypair("agent");
+  const agentB = namedKeypair("agent-b"); // second agent that buys Facts in the demo
 
   // 1. tUSDC mint + treasury
   if (!state.usdcMint) {
@@ -93,8 +94,11 @@ async function main() {
   };
   await sendSol(agent.publicKey, 0.5);
   await sendSol(attestor.publicKey, 0.1);
+  await sendSol(agentB.publicKey, 0.1);
   const agentAta = await getOrCreateAssociatedTokenAccount(connection, admin, usdcMint, agent.publicKey);
   await mintTo(connection, admin, usdcMint, agentAta.address, admin, 1_000 * 1_000_000);
+  const agentBAta = await getOrCreateAssociatedTokenAccount(connection, admin, usdcMint, agentB.publicKey);
+  await mintTo(connection, admin, usdcMint, agentBAta.address, admin, 50 * 1_000_000);
   state.attestor = attestor.publicKey.toBase58();
   state.agent = agent.publicKey.toBase58();
 
@@ -121,6 +125,7 @@ async function main() {
   console.log(`TREASURY_TOKEN_ACCOUNT=${treasury.toBase58()}`);
   console.log(`AGENT_SECRET_KEY=$(cat .keys/agent.json)   # paste the JSON array`);
   console.log(`ATTESTOR_SECRET_KEY=$(cat .keys/attestor.json)`);
+  console.log(`READER_SECRET_KEY=$(cat .keys/agent-b.json)`);
   console.log(`EXPO_PUBLIC_NAZAR_PROGRAM_ID=${programId.toBase58()}`);
   console.log(`EXPO_PUBLIC_USDC_MINT=${usdcMint.toBase58()}`);
   console.log(`\nprogram: ${explorerAddr(programId, CLUSTER)}`);
