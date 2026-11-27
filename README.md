@@ -51,6 +51,13 @@ flowchart LR
 
 Spec: [`docs/PROGRAM_SPEC.md`](docs/PROGRAM_SPEC.md) · Threats: [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md) · Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 
+## Use Nazar from any AI agent (MCP)
+Nazar is also an MCP server, so Claude, Cursor or any MCP-capable agent can use it as a tool:
+```json
+{ "mcpServers": { "nazar": { "url": "https://<your-app>/api/mcp" } } }
+```
+Tools: `nazar_ask` (start a question), `nazar_status` (advance + read the answer and timeline with Solana tx links), `nazar_list_facts`, `nazar_buy_fact` (pay the royalty, get the evidence with on-chain hash checks). Code: `web/app/api/mcp/route.ts`.
+
 ## Why Solana
 - **Micro-bounties only work with sub-cent fees:** a ₹49 job can't pay ₹100 in gas.
 - **Seeker Genesis Token** gives one-device identity without KYC.
@@ -62,7 +69,7 @@ Spec: [`docs/PROGRAM_SPEC.md`](docs/PROGRAM_SPEC.md) · Threats: [`docs/THREAT_M
 |---|---|---|
 | Solana program (Rust, Anchor 0.32) | `programs/nazar/` | config, verifier registration with Token-2022 group check, question escrow, commit, reveal, attest, resolve (pay/slash/refund), record + read Facts |
 | Android app (Expo SDK 58, React Native) | `app/` | Solana Mobile **Expo Web3.js Wallet** template: MWA connect + Sign-In With Solana; Nazar adds device-token registration, nearby jobs with local notifications, camera + GPS evidence, commit/reveal transactions built in `app/utils/nazar-program.ts` |
-| Agent console + API (Next.js 16) | `web/` | the cost ladder (`web/lib/ladder.ts`), chain client, attestor, ElevenLabs webhook, Fact explorer, labeled demo listing |
+| Agent console + API (Next.js 16) | `web/` | the cost ladder (`web/lib/ladder.ts`), chain client, attestor, ElevenLabs webhook, **MCP server for agents**, Fact explorer, labeled demo listing |
 | Database | `supabase/migrations/0001_init.sql` | Postgres + PostGIS dispatch, Realtime timeline, private evidence storage, RLS |
 | Scripts | `scripts/` | devnet setup, full-lifecycle smoke test, cross-component integration test |
 

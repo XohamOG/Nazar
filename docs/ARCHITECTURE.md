@@ -107,6 +107,7 @@ Storage: private bucket `evidence`. Photos are uploaded through the server (wall
 | `POST /api/evidence/revealed` | the app nudges after commit/reveal so the timeline and attestor react immediately |
 | `POST /api/elevenlabs/webhook` | post-call webhook (HMAC `ElevenLabs-Signature`), applies the call outcome |
 | `GET /api/facts`, `POST /api/facts/buy` | Fact list; the second agent pays `read_fact` and gets the bundle with on-chain hash checks |
+| `POST /api/mcp` | MCP server (Streamable HTTP, JSON): tools `nazar_ask`, `nazar_status`, `nazar_list_facts`, `nazar_buy_fact` |
 | `GET /api/config` | program ID, mint, device group, RPC for the app (so the APK needs no rebuild after a redeploy) |
 | `POST /api/verifiers` | the app reports registration (display only) |
 

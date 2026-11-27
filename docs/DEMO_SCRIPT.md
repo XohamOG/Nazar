@@ -17,6 +17,9 @@ Rules: **main video < 3:00** (hard limit; longer = disqualified from prizes). **
 | 2:30 | README: program ID, tests, threat model | "Program on devnet, 13 tests, threat model and every tx link are in the README." |
 | 2:40 | Logo | "The web tells agents what was true. Nazar tells them what's true now." |
 
+## Optional 10-second insert (Agentic track)
+Show an AI agent (e.g. Claude with the Nazar MCP server configured) calling `nazar_ask` on the listing and later `nazar_status` returning "YES, answered by humans" with Solana links. Line: "Any AI agent can call Nazar as a tool."
+
 ## Pollar cut (≤ 2:00): only if D15 lands
 Problem (10s) → agent wallet funded via Pollar (20s) → ladder fast-forward (40s) → payout + Pollar integration in code (30s) → close.
 
