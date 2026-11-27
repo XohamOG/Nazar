@@ -1,0 +1,18 @@
+# secrets
+.env
+.env.*
+!.env.example
+.keys/
+*.keypair.json
+# build
+target/
+node_modules/
+.next/
+dist/
+.expo/
+android/app/build/
+*.apk
+*.aab
+.anchor/
+test-ledger/
+.DS_Store

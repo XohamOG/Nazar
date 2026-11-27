@@ -1,0 +1,17 @@
+# Nazar threat model
+
+What a judge (or an AI screener) will ask: *"Why can't someone just fake the answer?"* This file is the answer. Each row says what stops the attack today and what's left.
+
+| # | Attack | What stops it (MVP) | Residual risk / roadmap |
+|---|---|---|---|
+| 1 | **Sybil:** one person runs many wallets to be both "independent" verifiers | One registration per **device token** (Seeker Genesis Token group). `SgtClaim` PDA per token mint means moving the token to a new wallet doesn't allow re-registering. | Devnet uses a mock group we control (SGT only exists on mainnet). Someone with 2 Seekers can still be 2 verifiers → random dispatch + reputation + stake. |
+| 2 | **Copying:** second verifier waits and copies the first answer | Commit-reveal. Commitment binds `question ‖ verifier pubkey ‖ answer ‖ evidence_hash ‖ salt`, so copying the hash fails at reveal. Photos stay in a private bucket until reveal ends. | Off-chain collusion (verifiers talking to each other) isn't prevented — see #3. |
+| 3 | **Collusion:** two verifiers agree to lie | Both must pass independent evidence checks (photo at the location with a readable nameplate); stake slashing for failed attestation; reputation; dispatch picks verifiers who haven't worked together before. | Two colluders who both actually go there can still lie about "available". Roadmap: 3rd random spot-check verifier, bigger stakes for high-value questions. |
+| 4 | **GPS spoofing / fake photos** | Photo taken in-app only (no gallery picker); GPS + timestamp inside the evidence hash; commit signed by the device wallet; vision model checks the nameplate text matches the building and rejects screen photos. | A determined spoofer with a printed nameplate. Roadmap: Android Key Attestation / Play Integrity verdicts in the evidence bundle. |
+| 5 | **Lazy "can't tell" answers** | Agreement on CAN'T TELL resolves as `Unresolved` with **no payout**, so it doesn't earn money. | Could push lazy verifiers to guess YES/NO → that's what attestation and slashing are for. |
+| 6 | **Free-riding on Facts** (read the answer without paying) | The answer bit is intentionally public on-chain. What's sold is the **evidence bundle** (photos, GPS, call summary), whose hashes are on-chain so buyers can verify it. | Honest framing in README: the fact is a public good; the royalty pays for evidence, not secrecy. |
+| 7 | **Attestor is a single trusted key** | Its powers are narrow: it can only mark evidence Passed/Failed. It can't move funds or change answers, and every attestation is an on-chain event with a reason stored off-chain. | Roadmap: multiple attestors (2-of-3) or a TEE-hosted attestor. Listed under "What's real vs mocked". |
+| 8 | **Requester griefing** (posts and never pays) | Bounty fully escrowed at post time; cancel only before any commit. | — |
+| 9 | **Verifier griefing** (commits then vanishes to block a slot) | Non-revealers are slashed; `max_verifiers = 3` leaves a spare slot. | — |
+| 10 | **Privacy of the owner's phone number** | Phone numbers are stored server-side only and never written on-chain or exposed in public tables. | — |
+| 11 | **Call misuse** (AI calling people unsolicited) | Calls only go to the contact number published on the listing the requester supplied; the agent identifies itself as an AI assistant at the start of the call. | Respect DND/consent rules before any real launch. |
