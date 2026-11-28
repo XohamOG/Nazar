@@ -1,0 +1,58 @@
+name: Android APK
+
+# Builds the Nazar verifier APK in the cloud and publishes it to the "apk-latest" release,
+# so judges (and the team) can install it without a local Android toolchain.
+on:
+  push:
+    branches: [main]
+    paths: ["app/**", ".github/workflows/android-apk.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - name: Point the app at the Nazar server
+        # Set the repository variable NAZAR_API_BASE_URL (Settings → Secrets and variables → Actions → Variables)
+        run: echo "EXPO_PUBLIC_API_BASE_URL=${{ vars.NAZAR_API_BASE_URL || 'https://nazar.vercel.app' }}" > .env
+      - run: npx expo prebuild -p android --clean --no-install
+      - name: Gradle assembleRelease (signed with Expo's debug keystore, fine for sideloading)
+        working-directory: app/android
+        run: ./gradlew assembleRelease --no-daemon
+      - run: cp android/app/build/outputs/apk/release/app-release.apk nazar-verifier.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nazar-verifier-apk
+          path: app/nazar-verifier.apk
+      - name: Publish to the apk-latest release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: Nazar verifier APK (latest build)
+          body: |
+            Android APK built from ${{ github.sha }} by GitHub Actions.
+            Install: download nazar-verifier.apk on an Android phone (allow installs from your browser), open it,
+            then Connect wallet & sign in (needs Phantom, Solflare or Seed Vault on devnet).
+          prerelease: true
+          files: app/nazar-verifier.apk

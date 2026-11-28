@@ -1,0 +1,40 @@
+name: Program tests
+
+on:
+  push:
+    branches: [main]
+    paths: ["programs/**", "tests/**", "scripts/lib/**", "Anchor.toml", "Cargo.toml", "Cargo.lock", "package*.json", ".github/workflows/program.yml"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  anchor-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: sudo apt-get update -q && sudo apt-get install -y -q libudev-dev pkg-config
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin/anchor
+            ~/.cache/solana
+            ~/solana-release
+          key: anchor-0.32.3-agave-2.3.13-v1
+      - name: Install Agave (Solana CLI) 2.3.13
+        run: |
+          [ -x ~/solana-release/bin/solana ] || curl -sSfL https://github.com/anza-xyz/agave/releases/download/v2.3.13/solana-release-x86_64-unknown-linux-gnu.tar.bz2 | tar xj -C ~
+          echo "$HOME/solana-release/bin" >> $GITHUB_PATH
+      - name: Install Anchor CLI 0.32.3
+        run: command -v anchor || cargo install anchor-cli --version 0.32.3 --locked
+      - run: npm ci
+      - run: solana-keygen new --no-bip39-passphrase -s -o ~/.config/solana/id.json
+      - name: Build, sync program ID, test (13 tests on a local validator)
+        run: |
+          anchor build
+          anchor keys sync
+          anchor test

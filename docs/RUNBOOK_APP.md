@@ -30,6 +30,9 @@ npx expo run:android          # builds, installs and starts the dev client on th
 Jobs tab (grant location) → a job appears with a notification → open it → **Capture** the nameplate → pick YES/NO/CAN'T TELL → **Commit answer on Solana** (you'll approve one signature for the upload, then the transaction) → wait for the commit window → **Reveal my answer** → the result shows when the server resolves.
 
 ## 5. Release APK for the submission
+**Easiest:** GitHub Actions builds it on every push to `app/` and publishes it at https://github.com/XohamOG/Nazar/releases/tag/apk-latest (workflow `Android APK`; set the repo variable `NAZAR_API_BASE_URL` to the Vercel URL first, then re-run the workflow).
+
+Local build:
 ```bash
 npx expo prebuild -p android --clean
 cd android && ./gradlew assembleRelease

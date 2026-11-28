@@ -3,6 +3,8 @@
 
 > **One-liner:** Commit-reveal attestations from one-device-one-verifier Seeker phones, paid in USDC on Solana, so AI agents can buy verified answers about the physical world.
 
+[![Program tests](https://github.com/XohamOG/Nazar/actions/workflows/program.yml/badge.svg)](https://github.com/XohamOG/Nazar/actions/workflows/program.yml) [![Android APK](https://github.com/XohamOG/Nazar/actions/workflows/android-apk.yml/badge.svg)](https://github.com/XohamOG/Nazar/actions/workflows/android-apk.yml) [![Web console](https://github.com/XohamOG/Nazar/actions/workflows/web.yml/badge.svg)](https://github.com/XohamOG/Nazar/actions/workflows/web.yml)
+
 Built at the **Dev3pack Global Hackathon** (27–29 Nov 2026) · Mumbai build station
 Tracks: Best App Overall on Solana · Best Agentic App · Best Seeker Mobile App · Firecrawl · ElevenLabs · Supabase · Dev3pack India
 
@@ -10,7 +12,7 @@ Tracks: Best App Overall on Solana · Best Agentic App · Best Seeker Mobile App
 |---|---|
 | **Program ID (devnet)** | `TBD after devnet deploy` |
 | **Live agent console** | `TBD (Vercel)` |
-| **Android APK** | `TBD (GitHub Release)` |
+| **Android APK** | [Latest build (GitHub Actions)](https://github.com/XohamOG/Nazar/releases/tag/apk-latest) |
 | **Demo video (< 3 min)** | `TBD` |
 | **On-chain proof** | see [below](#on-chain-proof) |
 
