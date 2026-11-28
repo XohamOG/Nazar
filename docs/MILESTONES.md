@@ -78,7 +78,8 @@ Owner tags: `[R]` Rust/program · `[M]` mobile · `[B]` backend/web · `[D]` dem
 - [ ] README final: one-liner, problem, mermaid, why Solana, mechanism, sponsor integrations with file paths, threat model summary, **what's real vs mocked**, program ID, tx links, run steps, differences vs RentAHuman/Kavach.
 - [ ] Demo video **< 3:00** (main), plus a **≤ 2:00** cut if entering Pollar. Show the APK wallet flow on a phone.
 - [ ] Attach APK to a GitHub Release; link it.
-- [ ] Submit on the dashboard: name, one-liner, category, **program address**, hub = Mumbai, description, images, video, repo, live link, team. Opt into every eligible track (D22).
+- [x] Submit on the dashboard: name, one-liner, category, **program address**, hub = Mumbai, description, images, video, repo, live link, team. Tracks per D32. Form text in `docs/SUBMISSION.md`.
+- [x] Demo video (2:34) per D31: `web/public/nazar-demo.mp4`, served at https://nazar-plum.vercel.app/nazar-demo.mp4
 - [ ] Final check: run `docs/PRIZE_TRACKS.md` checklist line by line.
 
 ---

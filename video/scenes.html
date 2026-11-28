@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: Hind; font-weight: 400; src: url(fonts/hind-latin-400-normal.woff2); }
+@font-face { font-family: Hind; font-weight: 500; src: url(fonts/hind-latin-500-normal.woff2); }
+@font-face { font-family: Hind; font-weight: 600; src: url(fonts/hind-latin-600-normal.woff2); }
+@font-face { font-family: Hind; font-weight: 700; src: url(fonts/hind-latin-700-normal.woff2); }
+@font-face { font-family: HindD; font-weight: 400; src: url(fonts/hind-devanagari-400-normal.woff2); }
+@font-face { font-family: HindD; font-weight: 600; src: url(fonts/hind-devanagari-600-normal.woff2); }
+@font-face { font-family: HindD; font-weight: 700; src: url(fonts/hind-devanagari-700-normal.woff2); }
+:root {
+  --paper: #f8f9fb; --surface: #fff; --line: #e3e5ea; --ink: #16181d; --ink-2: #5a606c; --ink-3: #8a909c;
+  --sign: #f6c400; --cobalt: #1e4fd8; --cobalt-soft: #e9efff; --yes: #0f7a4d; --yes-soft: #e6f4ec; --no: #b3261e; --no-soft: #fbeaea;
+  /* verifier app theme (app/components/nazar/theme) */
+  --a-ink: #0a1024; --a-card: #141c3d; --a-line: rgba(160,182,255,0.18); --a-text: #e8ecff; --a-muted: #9aa6d6;
+  --a-nazar: #2f6bff; --a-iris: #bfe3ff; --a-saffron: #ffb547; --a-ok: #3ddc97; --a-bad: #ff6b81;
+  --mono: "DejaVu Sans Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--paper); font-family: Hind, HindD, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+.scene { position: absolute; inset: 0; display: none; overflow: hidden; }
+.abs { position: absolute; }
+.mono { font-family: var(--mono); }
+[lang=hi], .hi { font-family: HindD, Hind, sans-serif; }
+
+/* captions */
+#cap { position: absolute; left: 50%; bottom: 54px; transform: translateX(-50%); max-width: 1480px; background: rgba(22,24,29,0.92); color: #fff;
+  font-size: 33px; line-height: 1.32; font-weight: 500; padding: 16px 30px 13px; border-radius: 12px; text-align: center; z-index: 50; opacity: 0; }
+#cap small { display: block; font-size: 22px; color: #c9ced8; font-weight: 400; margin-top: 4px; }
+#tag { position: absolute; right: 40px; top: 30px; box-shadow: 0 4px 14px rgba(0,0,0,.18); z-index: 50; font-size: 22px; font-weight: 500; padding: 8px 16px 6px; border-radius: 8px;
+  background: var(--sign); color: #141414; opacity: 0; }
+
+/* ---------- S1 hook ---------- */
+#s1 { background: #101217; color: #fff; }
+.hook-line { position: absolute; left: 0; right: 0; text-align: center; font-weight: 600; letter-spacing: -0.02em; }
+.listing { position: absolute; width: 760px; left: 580px; top: 330px; background: #fff; color: var(--ink); border-radius: 16px; overflow: hidden;
+  box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+.listing .ph { height: 250px; position: relative; background: linear-gradient(#bcd5ea, #e3edf5); overflow: hidden; }
+.bld { position: absolute; bottom: 0; background: #d9c9a8; border: 3px solid #b9a47e; }
+.bld i { position: absolute; width: 26px; height: 30px; background: #6f8aa3; border: 3px solid #f3ead7; }
+.listing .body { padding: 22px 28px 24px; }
+.listing h3 { margin: 0; font-size: 30px; font-weight: 600; }
+.listing .rent { font-size: 34px; font-weight: 700; margin-top: 6px; }
+.listing .meta { display: flex; gap: 14px; margin-top: 12px; font-size: 22px; align-items: center; }
+.badge { padding: 4px 12px 2px; border-radius: 6px; font-weight: 600; }
+.badge.ok { background: var(--yes-soft); color: var(--yes); }
+.stamp { position: absolute; left: 640px; top: 470px; border: 7px solid #e5484d; color: #e5484d; font-size: 52px; font-weight: 700; padding: 6px 26px 0;
+  border-radius: 12px; transform: rotate(-9deg); background: rgba(255,255,255,.9); letter-spacing: .01em; }
+.agent { position: absolute; right: 120px; top: 360px; width: 330px; background: #1d2230; border: 1px solid #2c3345; border-radius: 16px; padding: 18px 20px; font-size: 22px; color: #dfe4ee; }
+.agent b { color: #8fb3ff; font-weight: 600; display: block; font-size: 19px; margin-bottom: 6px; }
+
+/* station sign (matches the console's .board) */
+.board { position: absolute; background: var(--sign); color: #141414; border-radius: 10px; text-align: center;
+  box-shadow: inset 0 0 0 10px var(--sign), inset 0 0 0 15px #141414; }
+.board .bh { font-family: HindD; font-weight: 700; line-height: 1; }
+.board .be { font-weight: 700; line-height: 1; letter-spacing: -0.01em; }
+.board .bs { font-weight: 500; }
+.posts { position: absolute; width: 18px; background: #3a3f4a; }
+
+/* ---------- screenshot camera scenes ---------- */
+.cam { position: absolute; left: 0; top: 0; width: 1920px; transform-origin: 0 0; }
+.cam img { position: absolute; left: 0; top: 0; width: 1920px; display: block; }
+.cursor { position: absolute; width: 38px; height: 38px; z-index: 20; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+.ripple { position: absolute; border-radius: 50%; border: 4px solid var(--cobalt); z-index: 19; opacity: 0; }
+.caret { position: absolute; width: 3px; background: var(--ink); z-index: 18; }
+.hl { position: absolute; border-radius: 50%; background: var(--sign); z-index: 15; box-shadow: 0 0 0 6px rgba(246,196,0,.35); }
+.press { position: absolute; background: rgba(0,0,0,.18); border-radius: 10px; opacity: 0; z-index: 17; }
+
+/* ---------- phones ---------- */
+#s3 { background: #e9ecf2; }
+.phone { position: absolute; top: 96px; width: 430px; height: 884px; border-radius: 58px; background: #0b0d12; padding: 14px;
+  box-shadow: 0 40px 90px rgba(16,20,40,.28), inset 0 0 0 2px #2a2e38; }
+.screen { position: relative; width: 100%; height: 100%; border-radius: 46px; overflow: hidden; background: var(--a-ink); color: var(--a-text); font-size: 17px; }
+.sbar { position: absolute; top: 0; left: 0; right: 0; height: 44px; display: flex; justify-content: space-between; align-items: center; padding: 6px 30px 0; font-size: 15px; font-weight: 600; z-index: 6; }
+.punch { position: absolute; top: 14px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #000; z-index: 7; }
+.ahead { position: absolute; top: 0; left: 0; right: 0; height: 100px; padding-top: 48px !important; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; z-index: 4; background: var(--a-ink); border-bottom: 1px solid var(--a-line); }
+.ahead .t { font-weight: 700; font-size: 20px; display: flex; gap: 10px; align-items: center; }
+.eye { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle, #10131a 0 18%, #8fc3ff 19% 33%, #fff 34% 52%, var(--a-nazar) 53% 100%); }
+.wal { font-family: var(--mono); font-size: 12.5px; color: var(--a-iris); border: 1px solid var(--a-line); border-radius: 999px; padding: 5px 10px; }
+.content { position: absolute; top: 100px; left: 0; right: 0; padding: 14px 18px 40px; }
+.jt { font-size: 25px; font-weight: 700; margin: 2px 0 2px; }
+.jsub { color: var(--a-muted); font-size: 14.5px; }
+.stats { display: flex; gap: 8px; margin: 12px 0 12px; }
+.stat { flex: 1; background: var(--a-card); border: 1px solid var(--a-line); border-radius: 12px; padding: 8px 10px 6px; }
+.stat .k { color: var(--a-muted); font-size: 12.5px; }
+.stat .v { font-weight: 700; font-size: 16px; }
+.card { background: var(--a-card); border: 1px solid var(--a-line); border-radius: 16px; padding: 14px 14px; margin-bottom: 12px; }
+.card h4 { margin: 0 0 4px; font-size: 16.5px; font-weight: 600; }
+.card p { margin: 0; color: var(--a-muted); font-size: 13.5px; line-height: 1.4; }
+.vf { position: relative; height: 196px; border-radius: 12px; overflow: hidden; margin: 10px 0 10px; background: #2a2620; }
+.abtn { display: flex; align-items: center; justify-content: center; height: 46px; border-radius: 12px; font-weight: 700; font-size: 16px; }
+.abtn.pri { background: var(--a-nazar); color: #fff; }
+.abtn.sec { background: transparent; border: 1px solid var(--a-line); color: var(--a-text); }
+.ans { display: flex; gap: 8px; margin: 10px 0 10px; }
+.ans div { flex: 1; height: 44px; border-radius: 12px; border: 1px solid var(--a-line); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; }
+.ans div.on { background: var(--a-ok); color: #06291b; border-color: var(--a-ok); }
+.note { border: 1px dashed rgba(255,181,71,.55); color: var(--a-saffron); border-radius: 12px; padding: 9px 12px; font-size: 13px; line-height: 1.4; margin-bottom: 12px; }
+.busy { display: flex; align-items: center; gap: 10px; color: var(--a-iris); font-size: 14.5px; height: 46px; padding: 0 4px; }
+.spin { width: 18px; height: 18px; border-radius: 50%; border: 3px solid rgba(191,227,255,.25); border-top-color: var(--a-iris); }
+.done-line { display: flex; justify-content: space-between; align-items: center; font-size: 15px; padding: 6px 2px; }
+.done-line a { color: var(--a-iris); font-size: 14px; text-decoration: none; }
+.okbox { background: rgba(61,220,151,.12); border: 1px solid rgba(61,220,151,.5); color: var(--a-ok); border-radius: 14px; padding: 14px; font-weight: 600; font-size: 16px; line-height: 1.35; }
+.notif { position: absolute; left: 10px; right: 10px; top: 10px; z-index: 9; background: rgba(36,42,62,.97); border-radius: 22px; padding: 14px 16px; box-shadow: 0 12px 30px rgba(0,0,0,.4); }
+.notif .h { display: flex; gap: 8px; align-items: center; color: var(--a-muted); font-size: 13px; }
+.notif .b { font-weight: 600; font-size: 15.5px; margin-top: 4px; line-height: 1.35; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 9; background: #1b1f2b; border-radius: 26px 26px 0 0; padding: 18px 22px 30px; box-shadow: 0 -12px 40px rgba(0,0,0,.5); }
+.sheet .grab { width: 44px; height: 5px; border-radius: 3px; background: #3b4152; margin: 0 auto 14px; }
+.sheet h5 { margin: 0; font-size: 19px; }
+.sheet .row { display: flex; justify-content: space-between; color: var(--a-muted); font-size: 14px; padding: 7px 0; border-bottom: 1px solid #2a3040; }
+.sheet .row b { color: var(--a-text); font-weight: 500; }
+.sheet .btns { display: flex; gap: 10px; margin-top: 16px; }
+.sheet .btns div { flex: 1; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+.tap { position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: rgba(255,255,255,.35); border: 2px solid rgba(255,255,255,.7); z-index: 12; opacity: 0; }
+.plabel { position: absolute; top: 46px; font-size: 24px; font-weight: 600; color: var(--ink-2); text-align: center; width: 430px; }
+.side { position: absolute; left: 1080px; width: 760px; }
+
+/* nameplate photo */
+.wall { position: absolute; inset: 0; background:
+  radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.18), transparent 60%),
+  repeating-linear-gradient(0deg, rgba(0,0,0,.04) 0 2px, transparent 2px 7px), linear-gradient(#cdbf9f, #b5a582); }
+.plate { position: absolute; left: 50%; top: 50%; width: 300px; transform: translate(-50%,-50%) rotate(-1.5deg); background: #183a6b; border: 5px solid #d8d2c0; border-radius: 6px;
+  color: #fff; text-align: center; padding: 10px 8px 6px; box-shadow: 0 6px 14px rgba(0,0,0,.35); }
+.plate .p1 { font-family: HindD; font-weight: 700; font-size: 34px; line-height: 1.1; }
+.plate .p2 { font-weight: 700; font-size: 15px; letter-spacing: .04em; margin-top: 2px; }
+.plate .p3 { font-size: 11px; opacity: .85; margin-top: 2px; }
+.grid3 { position: absolute; inset: 0; background:
+  linear-gradient(90deg, transparent 33%, rgba(255,255,255,.35) 33%, rgba(255,255,255,.35) calc(33% + 1px), transparent calc(33% + 1px), transparent 66%, rgba(255,255,255,.35) 66%, rgba(255,255,255,.35) calc(66% + 1px), transparent calc(66% + 1px)),
+  linear-gradient(0deg, transparent 33%, rgba(255,255,255,.35) 33%, rgba(255,255,255,.35) calc(33% + 1px), transparent calc(33% + 1px), transparent 66%, rgba(255,255,255,.35) 66%, rgba(255,255,255,.35) calc(66% + 1px), transparent calc(66% + 1px)); }
+.flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+
+/* proof card */
+.proof { position: absolute; left: 260px; top: 150px; width: 1400px; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 40px 48px 36px; box-shadow: 0 20px 60px rgba(20,24,40,.08); }
+.proof .top { display: flex; align-items: center; gap: 16px; }
+.proof .top h3 { margin: 0; font-size: 36px; font-weight: 700; }
+.chipg { background: var(--yes-soft); color: var(--yes); font-weight: 600; border-radius: 8px; padding: 5px 14px 2px; font-size: 22px; }
+.chipc { background: var(--cobalt-soft); color: var(--cobalt); font-weight: 600; border-radius: 8px; padding: 5px 14px 2px; font-size: 22px; }
+.sig { font-family: var(--mono); font-size: 19px; color: var(--ink-2); margin-top: 10px; word-break: break-all; }
+.kv { display: grid; grid-template-columns: 240px 1fr; row-gap: 10px; margin-top: 26px; font-size: 25px; }
+.kv dt { color: var(--ink-2); } .kv dd { margin: 0; }
+.deltas { margin-top: 26px; border-top: 1px solid var(--line); }
+.deltas .r { display: grid; grid-template-columns: 1fr 420px 200px; padding: 14px 0 10px; border-bottom: 1px solid var(--line); font-size: 26px; align-items: center; }
+.deltas .r .who { color: var(--ink); } .deltas .r .acct { font-family: var(--mono); font-size: 20px; color: var(--ink-2); }
+.deltas .r .amt { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.amt.plus { color: var(--yes); } .amt.minus { color: var(--no); }
+.url { margin-top: 22px; font-family: var(--mono); font-size: 20px; color: var(--cobalt); }
+
+/* mechanism */
+#s5 { background: var(--paper); }
+.mech { position: absolute; left: 160px; right: 160px; top: 120px; }
+.mech h2 { font-size: 64px; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
+.mech .lead { font-size: 32px; color: var(--ink-2); margin-top: 10px; max-width: 1300px; line-height: 1.35; }
+.flow { position: absolute; left: 160px; right: 160px; top: 470px; height: 330px; }
+.node { position: absolute; background: #fff; border: 2px solid var(--ink); border-radius: 14px; padding: 18px 22px 14px; font-size: 26px; font-weight: 600; text-align: center; }
+.node small { display: block; font-size: 19px; font-weight: 400; color: var(--ink-2); margin-top: 4px; }
+.node.y { background: var(--sign); }
+.node.bad { border-color: var(--no); color: var(--no); background: var(--no-soft); }
+.arrow { position: absolute; height: 3px; background: var(--ink); transform-origin: 0 50%; }
+.arrow::after { content: ""; position: absolute; right: -2px; top: -7px; border-left: 14px solid var(--ink); border-top: 8.5px solid transparent; border-bottom: 8.5px solid transparent; }
+.steps3 { position: absolute; right: 160px; top: 128px; display: flex; gap: 10px; }
+.steps3 span { width: 44px; height: 8px; border-radius: 4px; background: var(--line); }
+.steps3 span.on { background: var(--ink); }
+
+/* end */
+#s7 { background: #101217; color: #fff; }
+.endrow { position: absolute; left: 0; right: 0; text-align: center; }
+.links { position: absolute; left: 360px; right: 360px; top: 560px; display: grid; grid-template-columns: 300px 1fr; row-gap: 16px; font-size: 32px; }
+.links dt { color: #9aa1ad; } .links dd { margin: 0; color: #fff; font-weight: 500; }
+</style>
+</head>
+<body>
+<div id="cap"></div>
+<div id="tag"></div>
+
+<!-- S1: hook -->
+<section class="scene" id="s1">
+  <div class="hook-line" id="h1a" style="top:150px;font-size:64px">Your AI agent found the perfect flat in Mumbai.</div>
+  <div class="hook-line" id="h1b" style="top:150px;font-size:64px;color:#ff8a8f">It was rented three weeks ago.</div>
+  <div class="listing" id="lst">
+    <div class="ph">
+      <div class="bld" style="left:70px;width:230px;height:210px"></div>
+      <div class="bld" style="left:320px;width:280px;height:240px;background:#e6dcc6"></div>
+      <div class="bld" style="left:620px;width:200px;height:180px"></div>
+    </div>
+    <div class="body">
+      <h3>2 BHK flat for rent, 3rd floor, semi-furnished</h3>
+      <div class="rent">₹42,000 / month</div>
+      <div class="meta"><span class="badge ok" id="avail">Available immediately</span><span style="color:#8a909c">Posted 41 days ago</span></div>
+    </div>
+  </div>
+  <div class="agent" id="agent"><b>Your agent</b><span id="agtxt"></span></div>
+  <div class="stamp" id="stamp">Rented 3 weeks ago</div>
+  <div class="hook-line" id="h1c" style="top:400px;font-size:76px;line-height:1.2">AI agents can read the web.<br>They can't see the street.</div>
+  <div class="board" id="sign1" style="left:560px;top:300px;width:800px;height:420px;padding-top:70px">
+    <div class="bh" style="font-size:132px">नज़र</div>
+    <div class="be" style="font-size:96px;margin-top:6px">Nazar</div>
+    <div class="bs" style="font-size:30px;margin-top:22px">Verified answers about real places, for AI agents</div>
+  </div>
+</section>
+
+<!-- S2: console (real UI screenshots) -->
+<section class="scene" id="s2">
+  <div class="cam" id="cam2">
+    <img id="i_home" src="shots/home_top.jpg">
+    <img id="i_fe" src="shots/form_empty.jpg">
+    <div class="abs" id="blank2" style="background:#fff;z-index:1"></div><img id="i_ff" src="shots/form_filled.jpg" style="z-index:2">
+    <div class="press" id="press2" style="z-index:3"></div>
+    <img id="i_q1" src="shots/q1.jpg" style="z-index:4"><img id="i_q2" src="shots/q2.jpg" style="z-index:4"><img id="i_q4" src="shots/q4.jpg" style="z-index:4">
+    <div class="hl" id="hl2"></div>
+    <div class="caret" id="caret2"></div>
+    <div class="ripple" id="rip2"></div>
+    <svg class="cursor" id="cur2" viewBox="0 0 24 24"><path d="M4 2l15 11.5-6.6.9 3.8 7.2-2.9 1.5-3.8-7.3L4 20z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </div>
+</section>
+
+<!-- S3: phones (recreated app UI) -->
+<section class="scene" id="s3"></section>
+
+<!-- S4: console verdict + proof -->
+<section class="scene" id="s4">
+  <div class="cam" id="cam4">
+    <img id="i_q6" src="shots/q6.jpg"><img id="i_q8" src="shots/q8.jpg"><img id="i_q10" src="shots/q10.jpg">
+    <img id="i_q12" src="shots/q12_full.jpg">
+  </div>
+  <div class="proof" id="proof4">
+    <div class="top"><h3>Payout transaction</h3><span class="chipg">Success</span><span class="chipc">devnet</span></div>
+    <div class="sig">4Y2xutUKjHR2mwRcaQ6g1QE1VZb7K7w6xBaqCZYAbhRaxoQZDqrAgp25sXedCEDsrihB71U1iB5QT1jeraBXNsSu</div>
+    <dl class="kv">
+      <dt>Instruction</dt><dd>ResolveQuestion, Nazar program <span class="mono" style="font-size:21px">CQSHq7…9Tmm6</span></dd>
+      <dt>Slot</dt><dd>527,360,664 (28 Nov 2026, 21:21:13 UTC)</dd>
+    </dl>
+    <div class="deltas" id="d4"></div>
+    <div class="url">explorer.solana.com/tx/4Y2xut…eraBXNsSu?cluster=devnet</div>
+  </div>
+</section>
+
+<!-- S5: mechanism -->
+<section class="scene" id="s5">
+  <div class="steps3"><span id="st1"></span><span id="st2"></span><span id="st3"></span></div>
+  <div id="m1">
+    <div class="mech"><h2>One phone, one verifier</h2>
+      <div class="lead">Registering claims the phone's device token on-chain and locks a 1 tUSDC stake. A second wallet on the same phone finds the token already claimed.</div></div>
+    <div class="flow">
+      <div class="node" id="n11" style="left:0;top:90px;width:300px">Verifier's phone<small>Solana Mobile</small></div>
+      <div class="arrow" id="a11" style="left:316px;top:150px;width:150px"></div>
+      <div class="node" id="n12" style="left:480px;top:90px;width:360px">Device token<small>Token-2022, Seeker Genesis Token group</small></div>
+      <div class="arrow" id="a12" style="left:856px;top:150px;width:150px"></div>
+      <div class="node y" id="n13" style="left:1020px;top:90px;width:300px">Claim account<small>one per token, in the program</small></div>
+      <div class="node bad" id="n14" style="left:480px;top:250px;width:360px;font-size:22px">Same phone, second wallet: rejected</div>
+    </div>
+  </div>
+  <div id="m2">
+    <div class="mech"><h2>Nobody can copy an answer</h2>
+      <div class="lead">Each verifier first commits only a hash. It includes their own key, so a copied hash fails at reveal. Answers open only after commits close.</div></div>
+    <div class="flow">
+      <div class="node" id="n21" style="left:0;top:60px;width:560px;font-size:24px">commit = sha256(question, verifier,<br>answer, photo hash, salt)<small>on-chain, before anyone reveals</small></div>
+      <div class="arrow" id="a21" style="left:576px;top:130px;width:120px"></div>
+      <div class="node" id="n22" style="left:712px;top:60px;width:260px">Commits close</div>
+      <div class="arrow" id="a22" style="left:988px;top:130px;width:120px"></div>
+      <div class="node y" id="n23" style="left:1124px;top:60px;width:476px">Reveal answer + salt<small>program re-hashes and checks</small></div>
+    </div>
+  </div>
+  <div id="m3">
+    <div class="mech"><h2>Paid only with good evidence</h2>
+      <div class="lead">An attestor checks the photo hash, capture time, the building's nameplate and distance to the pin, then marks the evidence pass or fail on-chain. It can't pick the answer.</div></div>
+    <div class="flow">
+      <div class="node" id="n31" style="left:0;top:60px;width:440px">Agree + evidence passes<small>bounty paid by the program</small></div>
+      <div class="node bad" id="n32" style="left:480px;top:60px;width:500px">No-show or contradiction<small style="color:#b3261e">stake slashed</small></div>
+      <div class="node" id="n33" style="left:1020px;top:60px;width:580px">Not enough agreement<small>bounty refunded to the agent</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- S6: fact market -->
+<section class="scene" id="s6">
+  <div class="cam" id="cam6"><img id="i_qf" src="shots/qfact.jpg"></div>
+  <div class="proof" id="proof6" style="top:190px">
+    <div class="top"><h3>Fact read</h3><span class="chipg">Success</span><span class="chipc">devnet</span></div>
+    <div class="sig">5hwSGRVYRYc4DL24qB8fRgyzUoD2nTEeP4Tzz2VCMF4gU7E4UZG9Q8EpEscGcDdfGVuYnzX1LmfHpBofJgaeLBo7</div>
+    <div class="deltas" id="d6"></div>
+    <div class="url">explorer.solana.com/tx/5hwSGR…HpBofJgaeLBo7?cluster=devnet</div>
+  </div>
+</section>
+
+<!-- S7: end card -->
+<section class="scene" id="s7">
+  <div class="board" id="sign7" style="left:610px;top:110px;width:700px;height:330px;padding-top:50px">
+    <div class="bh" style="font-size:104px">नज़र</div>
+    <div class="be" style="font-size:76px;margin-top:4px">Nazar</div>
+    <div class="bs" style="font-size:25px;margin-top:16px">Verified answers about real places, for AI agents</div>
+  </div>
+  <dl class="links" id="links7">
+    <dt>Try it</dt><dd>nazar-plum.vercel.app</dd>
+    <dt>Code (MIT)</dt><dd>github.com/XohamOG/Nazar</dd>
+    <dt>Program, devnet</dt><dd class="mono" style="font-size:27px;padding-top:4px">CQSHq7MXmWPkPRD8ACFh7vkvX4aqm4bKVm6KpSk9Tmm6</dd>
+    <dt>Android app</dt><dd>APK on the repo's Releases page</dd>
+    <dt>Team</dt><dd>Soham Patil, Veda Patki, Isha Palkar</dd>
+  </dl>
+  <div class="endrow" id="end7" style="top:960px;font-size:26px;color:#9aa1ad">Built at the Dev3pack Mumbai build station</div>
+</section>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = (x) => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const eout = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, p) => a + (b - a) * p;
+const fade = (t, a, b, f = 0.35) => Math.min(seg(t, a, a + f), 1 - seg(t, b - f, b)); // in at a, out at b
+const S = 4 / 3; // css px (1440 frame) -> video px
+
+function caption(t, list) {
+  const c = $("cap");
+  for (const [a, b, html] of list) {
+    if (t >= a && t < b) { if (c.dataset.k !== html) { c.innerHTML = html; c.dataset.k = html; } c.style.opacity = fade(t, a, b, 0.3); return; }
+  }
+  c.style.opacity = 0;
+}
+function tag(t, a, b, text) {
+  const g = $("tag");
+  if (t >= a && t < b) { g.textContent = text; g.style.opacity = fade(t, a, b, 0.3); } else g.style.opacity = 0;
+}
+function camTo(el, cx, cy, z, h = 1080) {
+  let tx = 960 - cx * z, ty = 540 - cy * z;
+  tx = clamp(tx, 1920 - 1920 * z, 0); ty = clamp(ty, 1080 - h * z, 0);
+  el.style.transform = `translate(${tx}px,${ty}px) scale(${z})`;
+}
+function camPath(t, keys) { // keys: [time, cx, cy, z]
+  if (t <= keys[0][0]) return keys[0].slice(1);
+  for (let i = 0; i < keys.length - 1; i++) {
+    const [a, ...p] = keys[i], [b, ...q] = keys[i + 1];
+    if (t <= b) { const e = ease(seg(t, a, b)); return p.map((v, j) => lerp(v, q[j], e)); }
+  }
+  return keys[keys.length - 1].slice(1);
+}
+function show(id) { document.querySelectorAll(".scene").forEach((s) => (s.style.display = s.id === id ? "block" : "none")); }
+const op = (id, v) => ($(id).style.opacity = v);
+
+// ---------------- S1 hook (10s)
+function s1(t) {
+  show("s1");
+  $("cap").style.opacity = 0; $("tag").style.opacity = 0;
+  op("h1a", fade(t, 0.2, 3.7, 0.4));
+  op("h1b", fade(t, 3.7, 6.3, 0.3));
+  const lin = eout(seg(t, 0.3, 1.1));
+  $("lst").style.opacity = Math.min(lin, 1 - seg(t, 6.0, 6.4));
+  $("lst").style.transform = `translateY(${(1 - lin) * 60}px)`;
+  $("lst").style.filter = t > 3.8 ? `grayscale(${seg(t, 3.8, 4.3)})` : "none";
+  const ag = eout(seg(t, 1.2, 1.7));
+  $("agent").style.opacity = Math.min(ag, 1 - seg(t, 6.0, 6.4));
+  $("agent").style.transform = `translateX(${(1 - ag) * 40}px)`;
+  const msg = t < 3.8 ? "Matches your budget. Booking a site visit and drafting the deposit." : "Booking confirmed for Saturday.";
+  const n = t < 3.8 ? Math.floor(seg(t, 1.5, 3.2) * msg.length) : msg.length;
+  $("agtxt").textContent = msg.slice(0, n);
+  const st = seg(t, 3.75, 4.0);
+  $("stamp").style.opacity = Math.min(st, 1 - seg(t, 6.0, 6.4));
+  $("stamp").style.transform = `rotate(-9deg) scale(${lerp(1.6, 1, eout(st))})`;
+  op("h1c", fade(t, 6.4, 8.6, 0.35));
+  const sg = eout(seg(t, 8.6, 9.1));
+  $("sign1").style.opacity = sg;
+  $("sign1").style.transform = `scale(${lerp(0.86, 1, sg)})`;
+}
+
+// ---------------- S2 console ask (30s): real home page, ladder, ask form, live run
+const M = { url: { x: 841, y: 171.4, w: 370, h: 45.2 }, ask: { x: 841, y: 622.2, w: 370, h: 45.2 } };
+const STOPS = [[215, 88], [215, 219], [215, 350], [215, 481]].map(([x, y]) => [x * S, y * S]);
+function s2(t) {
+  show("s2");
+  tag(t, 0, 30, "Live: nazar-plum.vercel.app");
+  // image layers
+  op("i_home", 1);
+  op("i_fe", seg(t, 4.0, 4.5));
+  op("i_ff", t >= 12.4 ? 1 : 0);
+  op("i_q1", seg(t, 23.0, 23.3)); op("i_q2", seg(t, 24.6, 24.9)); op("i_q4", seg(t, 26.4, 26.7));
+  // typing: reveal the filled URL inside the input
+  const ux = M.url.x * S + 22, uy = M.url.y * S, uw = M.url.w * S - 30, uh = M.url.h * S;
+  const tp = seg(t, 12.4, 15.6);
+  const rx = ux + uw * tp;
+  $("i_ff").style.clipPath = t >= 12.4 && t < 23 ? `inset(${uy}px ${1920 - rx}px ${1080 - uy - uh}px ${ux - 22}px)` : "none";
+  Object.assign($("blank2").style, { left: ux - 8 + "px", top: uy + 6 + "px", width: uw + 10 + "px", height: uh - 12 + "px", opacity: t >= 11.7 && t < 23 ? 1 : 0 });
+  const car = $("caret2");
+  car.style.opacity = t >= 11.9 && t < 17.5 && Math.floor(t * 2.2) % 2 === 0 ? 1 : (t >= 12.4 && t < 15.6 ? 1 : 0);
+  Object.assign(car.style, { left: Math.min(rx, ux + uw) + "px", top: uy + 14 + "px", height: uh - 28 + "px" });
+  // cursor
+  const P = [[0, 1500, 900], [9.6, 1500, 900], [11.4, ux + 160, uy + uh / 2], [16.6, ux + 160, uy + uh / 2], [18.4, M.ask.x * S + M.ask.w * S / 2, M.ask.y * S + M.ask.h * S / 2], [22.9, M.ask.x * S + M.ask.w * S / 2, M.ask.y * S + M.ask.h * S / 2], [23.0, 1200, 760], [30, 1200, 760]];
+  const [cx, cy] = camPath(t, P.map((p) => [p[0], p[1], p[2], 0]));
+  const cur = $("cur2");
+  cur.style.opacity = t > 9.4 && t < 22.9 ? seg(t, 9.4, 9.8) : 0;
+  Object.assign(cur.style, { left: cx - 6 + "px", top: cy - 3 + "px" });
+  // clicks
+  const rp = $("rip2");
+  const clickAt = (tc) => { const p = seg(t, tc, tc + 0.5); return p > 0 && p < 1 ? p : 0; };
+  const c1 = clickAt(11.6), c2 = clickAt(18.7), cp = c1 || c2;
+  rp.style.opacity = cp ? 1 - cp : 0;
+  const rr = 14 + cp * 40;
+  Object.assign(rp.style, { left: cx - rr + "px", top: cy - rr + "px", width: rr * 2 + "px", height: rr * 2 + "px" });
+  const pr = $("press2");
+  Object.assign(pr.style, { left: M.ask.x * S + "px", top: M.ask.y * S + "px", width: M.ask.w * S + "px", height: M.ask.h * S + "px" });
+  pr.style.opacity = t > 18.7 && t < 19.4 ? 1 : 0;
+  // ladder highlight dot
+  const hl = $("hl2");
+  const k = t < 5.4 ? -1 : Math.min(3, Math.floor((t - 5.4) / 1.4));
+  if (k >= 0 && t < 10.4) {
+    const [hx, hy] = STOPS[k];
+    Object.assign(hl.style, { left: hx - 14 + "px", top: hy - 14 + "px", width: "28px", height: "28px", opacity: 1 });
+  } else hl.style.opacity = 0;
+  // camera
+  const keys = [
+    [0, 960, 300, 1.0], [3.8, 960, 380, 1.12],
+    [4.4, 960, 540, 1.0], [5.2, 520, 420, 1.25], [10.2, 520, 520, 1.25],
+    [11.2, ux + 250, uy + 120, 1.55], [16.4, ux + 250, uy + 120, 1.55], [18.0, ux + 250, 640, 1.3], [22.8, ux + 250, 640, 1.3],
+    [23.0, 960, 540, 1.0], [26.4, 960, 540, 1.0], [27.6, 700, 900, 1.45], [30, 700, 900, 1.45],
+  ];
+  const [x, y, z] = camPath(t, keys);
+  camTo($("cam2"), x, y, z);
+  caption(t, [
+    [0.2, 4.2, "Nazar answers questions about real places, for AI agents, and settles on Solana."],
+    [4.4, 10.4, "It climbs a cost ladder, cheapest answer first: a saved fact, the listing, a call, then two people."],
+    [10.6, 22.8, "An agent sends a listing link and a question, over REST or MCP. Here we use the console."],
+    [23.0, 30, "Firecrawl reads the listing: \"Available immediately\", posted 41 days ago. That's not proof, so the bounty goes into escrow on devnet."],
+  ]);
+}
+
+// ---------------- S3 phones (40s): recreated verifier app
+const VK = ["2rMZ…pGRJ", "Gb3A…QRGH"];
+function phoneHTML(i) {
+  return `
+  <div class="plabel" style="left:${i ? 600 : 100}px">Verifier ${i + 1}</div>
+  <div class="phone" style="left:${i ? 600 : 100}px"><div class="screen" id="sc${i}">
+    <div class="punch"></div>
+    <div class="sbar"><span id="clk${i}">03:08</span><span>5G ▮▮▮ 82%</span></div>
+    <div class="ahead"><div class="t"><span class="eye"></span>Nazar</div><span class="wal">${VK[i]}</span></div>
+    <div class="content" id="ct${i}">
+      <div class="jt">Shanti Niwas CHS</div>
+      <div class="jsub">Is this flat still available, and is the building real?</div>
+      <div class="stats"><div class="stat"><div class="k">bounty</div><div class="v">0.5 tUSDC</div></div>
+        <div class="stat"><div class="k">location</div><div class="v">demo</div></div>
+        <div class="stat"><div class="k">commit closes</div><div class="v" id="cc${i}">3:48</div></div></div>
+      <div class="note">Demo mode: the location check is off for this demo. Photo, time and nameplate are still checked.</div>
+      <div class="card">
+        <h4>1 · Photograph the nameplate or gate</h4>
+        <p>Camera only. GPS and time are sealed into a hash with the photo.</p>
+        <div class="vf"><div class="wall"></div>
+          <div class="plate"><div class="p1">शांति निवास</div><div class="p2">SHANTI NIWAS CHS</div><div class="p3">CO-OP HOUSING SOCIETY LTD</div></div>
+          <div class="grid3" id="g${i}"></div><div class="flash" id="fl${i}"></div></div>
+        <div class="abtn sec" id="cap${i}">Capture</div>
+      </div>
+      <div class="card" id="c2${i}">
+        <h4>2 · Does the building match “Shanti Niwas CHS”?</h4>
+        <div class="ans"><div id="y${i}">YES</div><div>NO</div><div>CAN'T TELL</div></div>
+        <p>Your answer is hidden until everyone has committed. If two of you agree and your evidence passes, you're paid.</p>
+      </div>
+      <div id="act${i}"></div>
+    </div>
+    <div class="notif" id="nt${i}"><div class="h"><span class="eye" style="width:16px;height:16px"></span>Nazar · now</div>
+      <div class="b">New job nearby: Shanti Niwas CHS. Photograph the nameplate and lock in your answer.</div></div>
+    <div class="sheet" id="sh${i}"><div class="grab"></div><h5>Sign transaction</h5>
+      <div class="row"><span>App</span><b>Nazar</b></div><div class="row"><span>Network</span><b>Solana devnet</b></div>
+      <div class="row"><span>Action</span><b>commit_answer</b></div><div class="row"><span>Network fee</span><b>0.000005 SOL</b></div>
+      <div class="btns"><div style="background:#2a3040">Cancel</div><div style="background:#ab9ff2;color:#1b1530">Approve</div></div></div>
+    <div class="tap" id="tp${i}"></div>
+  </div></div>`;
+}
+let s3built = false;
+function buildS3() {
+  if (s3built) return; s3built = true;
+  $("s3").innerHTML = phoneHTML(0) + phoneHTML(1) + `
+  <div class="side" style="top:170px" id="sidetxt">
+    <div style="font-size:30px;color:#5a606c">Recreated from the verifier app's screens.</div>
+    <div style="font-size:30px;color:#5a606c;margin-top:6px">No real location is shown.</div>
+    <div id="bigstep" style="font-size:58px;font-weight:700;letter-spacing:-0.02em;line-height:1.15;margin-top:60px"></div>
+    <div id="smallstep" style="font-size:30px;color:#16181d;line-height:1.4;margin-top:22px;max-width:720px"></div>
+  </div>`;
+}
+function act(i, html) { const a = $("act" + i); if (a.dataset.k !== html) { a.innerHTML = html; a.dataset.k = html; } }
+function tapAt(i, t, tc, x, y) { const p = seg(t, tc, tc + 0.45); const el = $("tp" + i); if (p > 0 && p < 1) { el.style.opacity = 1 - p; el.style.left = x + "px"; el.style.top = y + "px"; el.style.transform = `scale(${0.6 + p * 0.8})`; } }
+function phone(i, t) {
+  // t is local time for this phone (phone 2 runs 1.6s behind)
+  $("tp" + i).style.opacity = 0;
+  const nt = $("nt" + i);
+  const nIn = eout(seg(t, 0.4, 0.9)), nOut = seg(t, 3.6, 4.0);
+  nt.style.transform = `translateY(${(1 - nIn) * -140 - nOut * 160}px)`; nt.style.opacity = nIn * (1 - nOut);
+  const secs = Math.max(0, 228 - Math.floor(t)); $("cc" + i).textContent = t < 26 ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}` : "closed";
+  $("clk" + i).textContent = t < 30 ? "03:08" : "03:12";
+  // scroll content
+  const scroll = lerp(0, -230, ease(seg(t, 9.6, 10.6))) + lerp(0, -170, ease(seg(t, 13.4, 14.2)));
+  $("ct" + i).style.transform = `translateY(${scroll}px)`;
+  // capture
+  const shot = t >= 6.6;
+  $("g" + i).style.opacity = shot ? 0 : 1;
+  $("sc" + i).querySelector(".vf .plate").style.filter = shot ? "none" : `blur(${lerp(3, 1.2, seg(t, 4.5, 6.4))}px)`;
+  $("fl" + i).style.opacity = shot ? 1 - seg(t, 6.6, 7.1) : 0;
+  $("cap" + i).textContent = shot ? "Retake" : "Capture";
+  if (t < 6.6) tapAt(i, t, 6.2, 200, 520);
+  // answer
+  $("y" + i).className = t >= 11.4 ? "on" : "";
+  tapAt(i, t, 11.0, 76, 498 + 0);
+  // actions
+  if (t < 14.6) act(i, `<div class="abtn pri">Commit answer on Solana</div>`);
+  else if (t < 20.6) {
+    const lab = t < 15.8 ? "Getting your GPS fix…" : t < 17.0 ? "Hashing photo + evidence…" : t < 20.0 ? "Approve the commit in your wallet…" : "Sending to Solana…";
+    act(i, `<div class="busy"><div class="spin" style="transform:rotate(${(t * 400) % 360}deg)"></div>${lab}</div>`);
+  } else if (t < 28.6) act(i, `<div class="card"><div class="done-line"><b>Your answer: YES</b><a>commit tx ↗</a></div>
+      <p style="margin-top:6px">${t < 25.8 ? `Committed (2/3). Reveal opens when 3 verifiers have committed or in 0:${String(Math.max(0, 26 - Math.floor(t))).padStart(2, "0")}.` : "Commits are closed. Reveal opens now."}</p></div>
+      <div class="abtn ${t < 25.8 ? "sec" : "pri"}" style="opacity:${t < 25.8 ? 0.5 : 1}">Reveal my answer</div>`);
+  else if (t < 32.8) act(i, `<div class="card"><div class="done-line"><b>Your answer: YES</b><a>commit tx ↗</a></div>
+      <div class="done-line"><b style="color:var(--a-ok)">revealed ✓</b><a>reveal tx ↗</a></div><p style="margin-top:6px">Waiting for the other verifier and the evidence check…</p></div>`);
+  else act(i, `<div class="card"><div class="done-line"><b>Your answer: YES</b><a>commit tx ↗</a></div>
+      <div class="done-line"><b style="color:var(--a-ok)">revealed ✓</b><a>reveal tx ↗</a></div></div>
+      <div class="okbox">Resolved YES: you agreed with the quorum. +0.5 tUSDC</div>`);
+  if (t >= 14.6 && t < 15.0) tapAt(i, t, 14.6, 200, 690);
+  if (t >= 28.0 && t < 28.6) tapAt(i, t, 28.0, 200, 760);
+  // wallet sheet
+  const sh = $("sh" + i);
+  const up = eout(seg(t, 17.1, 17.5)) * (1 - seg(t, 19.9, 20.2));
+  sh.style.transform = `translateY(${(1 - up) * 360}px)`; sh.style.opacity = up > 0 ? 1 : 0;
+  if (t >= 19.4 && t < 19.9) tapAt(i, t, 19.4, 300, 820);
+}
+function s3(t) {
+  show("s3"); buildS3();
+  $("cap").style.opacity = 0;
+  tag(t, 0, 40, "Simulated run, recreated app screens");
+  phone(0, t); phone(1, t - 1.6);
+  const steps = [
+    [0, 4.4, "A job comes in", "Two verifiers near the building get the job on their Solana Mobile phones. Each one registered with a device token and a 1 tUSDC stake."],
+    [4.4, 10.4, "Photo of the nameplate", "Camera only, no gallery. The photo's hash is sealed together with GPS and the capture time."],
+    [10.4, 14.4, "A hidden answer", "They pick YES, NO or CAN'T TELL. Only a hash of it goes on-chain."],
+    [14.4, 21.4, "Signed with the wallet", "Mobile Wallet Adapter signs the commit transaction. The photo uploads privately to the attestor."],
+    [21.4, 31.4, "Reveal", "Once commits close, both reveal. The program re-hashes each answer and checks it against the commit."],
+    [31.4, 40, "Paid by the program", "Both said YES and the evidence passed, so each gets 0.5 tUSDC. The unused third slot goes back to the agent."],
+  ];
+  for (const [a, b, big, small] of steps) if (t >= a && t < b) {
+    $("bigstep").textContent = big; $("smallstep").textContent = small;
+    const f = fade(t, a, b, 0.3); $("bigstep").style.opacity = f; $("smallstep").style.opacity = f;
+  }
+  $("sidetxt").style.opacity = 1;
+}
+
+// ---------------- S4 verdict + proof (24s)
+const D4 = [["Question escrow", "34YJ…qdht", "−1.500", "minus"], ["Verifier 1", "2rMZ…pGRJ", "+0.500", "plus"], ["Verifier 2", "Gb3A…QRGH", "+0.500", "plus"], ["Agent, unused slot refunded", "C813…KiTU", "+0.500", "plus"]];
+function rows(id, list, t0, t) {
+  const el = $(id);
+  if (!el.dataset.b) { el.innerHTML = list.map(([w, a, m, c]) => `<div class="r"><span class="who">${w}</span><span class="acct">${a}</span><span class="amt ${c}">${m} tUSDC</span></div>`).join(""); el.dataset.b = 1; }
+  [...el.children].forEach((r, k) => { const p = eout(seg(t, t0 + k * 0.45, t0 + k * 0.45 + 0.4)); r.style.opacity = p; r.style.transform = `translateX(${(1 - p) * 24}px)`; });
+}
+function s4(t) {
+  show("s4");
+  tag(t, 0, 16.4, "Verifier steps replayed from our devnet test run");
+  op("i_q6", 1); op("i_q8", seg(t, 2.6, 2.9)); op("i_q10", seg(t, 5.2, 5.5)); op("i_q12", seg(t, 7.8, 8.1));
+  $("i_q12").style.height = "auto";
+  const H12 = 1449 * S;
+  const keys = [[0, 560, 900, 1.2], [2.5, 560, 1000, 1.2], [7.6, 560, 1000, 1.2], [8.0, 960, 540, 1.0], [9.2, 1960, 560, 1.5], [11.4, 1960, 560, 1.5], [12.6, 700, 1440, 1.35], [16.0, 700, 1500, 1.35]];
+  const [x, y, z] = camPath(t, keys);
+  camTo($("cam4"), x, y, z, t < 7.9 ? 1080 : H12);
+  const pf = eout(seg(t, 16.4, 16.9));
+  $("proof4").style.opacity = pf; $("proof4").style.transform = `translateY(${(1 - pf) * 30}px)`;
+  $("cam4").style.opacity = 1 - seg(t, 16.3, 16.7) * 0.0;
+  $("cam4").style.filter = t > 16.3 ? `blur(${seg(t, 16.3, 16.8) * 8}px) opacity(${1 - seg(t, 16.3, 16.8) * 0.5})` : "none";
+  rows("d4", D4, 17.2, t);
+  caption(t, [
+    [0.2, 7.8, "The console shows each step as it lands: two hidden commits, two reveals, two evidence checks passed."],
+    [8.0, 12.4, "Verified: YES, by two people on Solana."],
+    [12.6, 16.4, "The program pays the verifiers and records the answer as an on-chain Fact, valid for 7 days."],
+    [16.8, 24, "This is the real payout transaction on devnet. You can look it up on Solana Explorer."],
+  ]);
+}
+
+// ---------------- S5 mechanism (24s)
+function nodes(prefix, ids, t0, t) { ids.forEach((id, k) => { const p = eout(seg(t, t0 + k * 0.55, t0 + k * 0.55 + 0.45)); const e = $(prefix + id); if (!e) return; if (e.classList.contains("arrow")) { e.style.transform = `scaleX(${p})`; e.style.opacity = p > 0 ? 1 : 0; } else { e.style.opacity = p; e.style.transform = `translateY(${(1 - p) * 18}px)`; } }); }
+function s5(t) {
+  show("s5"); $("cap").style.opacity = 0; $("tag").style.opacity = 0;
+  const parts = [["m1", 0, 8.2], ["m2", 8.2, 16.2], ["m3", 16.2, 24]];
+  parts.forEach(([id, a, b], k) => { op(id, fade(t, a, b, 0.35)); $("st" + (k + 1)).className = t >= a ? "on" : ""; });
+  nodes("", ["n11", "a11", "n12", "a12", "n13"], 0.9, t); nodes("", ["n14"], 4.4, t);
+  nodes("", ["n21", "a21", "n22", "a22", "n23"], 9.0, t);
+  nodes("", ["n31", "n32", "n33"], 17.0, t);
+}
+
+// ---------------- S6 fact market (14s)
+const D6 = [["Second agent pays", "3d4J…rGYi", "−0.050", "minus"], ["Verifier 1 royalty", "2rMZ…pGRJ", "+0.020", "plus"], ["Verifier 2 royalty", "Gb3A…QRGH", "+0.020", "plus"], ["Protocol treasury", "5fKR…Qpqa", "+0.010", "plus"]];
+function s6(t) {
+  show("s6"); $("tag").style.opacity = 0;
+  const [x, y, z] = camPath(t, [[0, 960, 540, 1.0], [1.4, 960, 540, 1.0], [3.0, 760, 520, 1.6], [6.6, 760, 520, 1.6]]);
+  camTo($("cam6"), x, y, z);
+  $("cam6").style.filter = t > 6.6 ? `blur(${seg(t, 6.6, 7.1) * 8}px) opacity(${1 - seg(t, 6.6, 7.1) * 0.5})` : "none";
+  const pf = eout(seg(t, 6.8, 7.3));
+  $("proof6").style.opacity = pf; $("proof6").style.transform = `translateY(${(1 - pf) * 30}px)`;
+  rows("d6", D6, 7.5, t);
+  caption(t, [
+    [0.2, 6.7, "The next agent that asks pays 0.05 tUSDC for the saved Fact instead of a new bounty."],
+    [7.0, 14, "80% of that goes to the two people who verified it, as a royalty. Also a real devnet transaction."],
+  ]);
+}
+
+// ---------------- S7 end (12s)
+function s7(t) {
+  show("s7"); $("cap").style.opacity = 0; $("tag").style.opacity = 0;
+  const sg = eout(seg(t, 0.1, 0.7)); $("sign7").style.opacity = sg; $("sign7").style.transform = `scale(${lerp(0.9, 1, sg)})`;
+  [...$("links7").children].forEach((e, k) => { const p = eout(seg(t, 0.9 + Math.floor(k / 2) * 0.35, 1.4 + Math.floor(k / 2) * 0.35)); e.style.opacity = p; });
+  op("end7", seg(t, 3.0, 3.6));
+  document.body.style.opacity = 1 - seg(t, 11.0, 12.0);
+}
+
+const SCENES = { s1: [s1, 10], s2: [s2, 30], s3: [s3, 40], s4: [s4, 24], s5: [s5, 24], s6: [s6, 14], s7: [s7, 12] };
+window.renderScene = (name, t) => { document.body.style.opacity = 1; SCENES[name][0](t); };
+window.SCENES_DUR = Object.fromEntries(Object.entries(SCENES).map(([k, v]) => [k, v[1]]));
+</script>
+</body>
+</html>

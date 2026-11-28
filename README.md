@@ -1,3 +1,5 @@
+![Nazar: verified answers about real places, for AI agents](docs/media/banner.png)
+
 # Nazar 👁️ (नज़र)
 ### Verified answers about the physical world, for AI agents: committed by phones that can't copy each other, paid in USDC on Solana.
 
@@ -6,15 +8,20 @@
 [![Program tests](https://github.com/XohamOG/Nazar/actions/workflows/program.yml/badge.svg)](https://github.com/XohamOG/Nazar/actions/workflows/program.yml) [![Android APK](https://github.com/XohamOG/Nazar/actions/workflows/android-apk.yml/badge.svg)](https://github.com/XohamOG/Nazar/actions/workflows/android-apk.yml) [![Web console](https://github.com/XohamOG/Nazar/actions/workflows/web.yml/badge.svg)](https://github.com/XohamOG/Nazar/actions/workflows/web.yml)
 
 Built at the **Dev3pack Global Hackathon** (27–29 Nov 2026) · Mumbai build station
-Tracks: Best App Overall on Solana · Best Agentic App · Best Seeker Mobile App · Firecrawl · ElevenLabs · Supabase · Dev3pack India
+Tracks: Best App Overall on Solana · Best Agentic App · Best Seeker Mobile App · Firecrawl · Supabase · Dev3pack India (Mumbai hub)
+Team: Soham Patil, Veda Patki, Isha Palkar
 
 | | |
 |---|---|
 | **Program ID (devnet)** | [`CQSHq7MXmWPkPRD8ACFh7vkvX4aqm4bKVm6KpSk9Tmm6`](https://explorer.solana.com/address/CQSHq7MXmWPkPRD8ACFh7vkvX4aqm4bKVm6KpSk9Tmm6?cluster=devnet) |
 | **Live agent console** | https://nazar-plum.vercel.app |
 | **Android APK** | [Latest build (GitHub Actions)](https://github.com/XohamOG/Nazar/releases/tag/apk-latest) |
-| **Demo video (< 3 min)** | `TBD` |
+| **Demo video (2:34)** | [Watch (MP4, plays in the browser)](https://nazar-plum.vercel.app/nazar-demo.mp4) |
 | **On-chain proof** | see [below](#on-chain-proof) |
+
+| Agent console (live) | A live question | Verifier app (recreated for the video) |
+|---|---|---|
+| ![console](docs/media/console.jpg) | ![live run](docs/media/live-run.jpg) | ![verifier app](docs/media/verifier-app.jpg) |
 
 ---
 
@@ -56,7 +63,7 @@ Spec: [`docs/PROGRAM_SPEC.md`](docs/PROGRAM_SPEC.md) · Threats: [`docs/THREAT_M
 ## Use Nazar from any AI agent (MCP)
 Nazar is also an MCP server, so Claude, Cursor or any MCP-capable agent can use it as a tool:
 ```json
-{ "mcpServers": { "nazar": { "url": "https://<your-app>/api/mcp" } } }
+{ "mcpServers": { "nazar": { "url": "https://nazar-plum.vercel.app/api/mcp" } } }
 ```
 Tools: `nazar_ask` (start a question), `nazar_status` (advance + read the answer and timeline with Solana tx links), `nazar_list_facts`, `nazar_buy_fact` (pay the royalty, get the evidence with on-chain hash checks). Code: `web/app/api/mcp/route.ts`.
 
@@ -79,7 +86,7 @@ Tools: `nazar_ask` (start a question), `nazar_status` (advance + read the answer
 | Sponsor | What it does in Nazar | Code |
 |---|---|---|
 | **Firecrawl** | Rung 1: `POST /v2/scrape` with a JSON schema turns the listing into building, locality, rent, availability, contact, coordinates | `web/lib/firecrawl.ts` |
-| **ElevenLabs** | Rung 2: Agents outbound call (Twilio) in Hindi with dynamic variables + data-collection fields; HMAC-verified post-call webhook, with polling fallback | `web/lib/elevenlabs.ts`, `web/app/api/elevenlabs/webhook/route.ts`, `docs/ELEVENLABS_AGENT.md` |
+| **ElevenLabs** (built, not connected on the live deployment) | Rung 2: Agents outbound call (Twilio) in Hindi with dynamic variables + data-collection fields; HMAC-verified post-call webhook, with polling fallback | `web/lib/elevenlabs.ts`, `web/app/api/elevenlabs/webhook/route.ts`, `docs/ELEVENLABS_AGENT.md` |
 | **Supabase** | PostGIS `nearby_questions()` dispatch, Realtime `ladder_events` feed for the console, private `evidence` Storage bucket, RLS, row-lock RPC so two consoles never double-send a transaction | `supabase/migrations/0001_init.sql`, `web/lib/supabase.ts` |
 | **Solana Mobile** | Native Expo app from the official template; MWA connect/sign, SIWS, Seeker Genesis Token-style device check, camera, GPS, notifications | `app/` |
 
@@ -99,12 +106,14 @@ Sybil → one registration per device token. Copying → key-bound commit-reveal
 | Payment token | Devnet test mint **tUSDC** (6 decimals), not Circle USDC |
 | Device-token check | Real Token-2022 group check in the program. **Devnet uses a mock group we created** because the Seeker Genesis Token only exists on mainnet; the mainnet SGT group is wired in and selectable by config |
 | Attestor | One server key (MVP). Vision check runs when `VISION_PROVIDER` is set; otherwise hash, GPS and time checks only (the timeline says which) |
-| Listing | TBD: real listing or our **labeled** demo listing page (`/demo/listing/...`) |
-| Phone call | Built (ElevenLabs Agents, `web/lib/elevenlabs.ts`) but not used in the demo video; the ladder goes from the listing straight to verifiers when no call is configured |
-| Demo video run | Recorded with `DEMO_MODE=true`: the attestor skips the 150 m GPS check and the "real outdoor photo" check (the timeline says so), and the nameplate is a printed demo sign. Photo hash, capture time, nameplate text, commit-reveal and payouts are real. The two verifiers were two wallets on one phone: on devnet our test device tokens are one per wallet; a real Seeker Genesis Token is one per device |
+| Listing | Our **labeled** demo listing page ([`/demo/listing/shanti-niwas-302`](https://nazar-plum.vercel.app/demo/listing/shanti-niwas-302)). It is a real web page that Firecrawl reads; the flat and the building are fictional |
+| Phone call | Built (ElevenLabs Agents, `web/lib/elevenlabs.ts`) but **not connected on the live deployment**: the timeline shows "Phone call skipped: ElevenLabs isn't connected on this deployment" and the ladder goes from the listing straight to verifiers |
+| Demo video | Steps 1–4 in the console (Firecrawl read, call skipped, bounty escrowed) are a **real run on the live site** (question [`6MYsk…qyLCt3`](https://explorer.solana.com/address/6MYskMrVcKiHZcnPbDjAD37nghvR2gb2UMWRGMqyLCt3?cluster=devnet), post tx [`1kCAu7ek…`](https://explorer.solana.com/tx/1kCAu7ekuMqMaDVMvrDwMMnfLPgk3t298t7tbgpp65kVTJiFy13sZtYc2KEffNJycKNw4cMDrgFzPHhsyqjvd5h?cluster=devnet)). The **phone screens are recreated** from the app's UI rather than screen-recorded, so no real location appears; they are labeled in the video. The verifier steps in the console are **replayed** with the real devnet transactions from the smoke run below, and the payout and Fact-read amounts shown are read from those transactions. To run the phone side yourself, install the APK |
 
 ## On-chain proof
-Program on devnet: [`CQSHq7MXmWPkPRD8ACFh7vkvX4aqm4bKVm6KpSk9Tmm6`](https://explorer.solana.com/address/CQSHq7MXmWPkPRD8ACFh7vkvX4aqm4bKVm6KpSk9Tmm6?cluster=devnet). One full question, run by `scripts/smoke-devnet.ts` (two script verifiers, attestor, resolve with payouts, Fact recorded, Fact bought by a second agent):
+Program on devnet: [`CQSHq7MXmWPkPRD8ACFh7vkvX4aqm4bKVm6KpSk9Tmm6`](https://explorer.solana.com/address/CQSHq7MXmWPkPRD8ACFh7vkvX4aqm4bKVm6KpSk9Tmm6?cluster=devnet). Full question lifecycles run by `scripts/smoke-devnet.ts` from CI (two script verifiers, attestor, resolve with payouts, Fact recorded, Fact bought by a second agent).
+
+**Latest run** (29 Nov 2026):
 - post_question (1.5 tUSDC escrowed): https://explorer.solana.com/tx/4XcVM4iyfWTUvCnkX68DZdtazw7kxuAHR7XZvRW3rC2BpuCJ5yiQKwbDhnKcm3vjWYuefVSnTyHJeopapdfqScTE?cluster=devnet
 - commit_answer (2rMZ…): https://explorer.solana.com/tx/jnsHy855XrCGt58jnpTT3aJyz9JE85PqnyK3WNDVejfc3dDuYkfjMbexr2S2kzk2e4VT43XKyVVTV4cAEVFCxsT?cluster=devnet
 - commit_answer (Gb3A…): https://explorer.solana.com/tx/5dawspaYmVnQUXkMHaqAErj4cRKRz4GjqY4U9HxBtY2wBWyDhz694uWCQWYEQ1FKLcLC67rruKXrHRbPQGYdYURN?cluster=devnet
@@ -117,6 +126,25 @@ Program on devnet: [`CQSHq7MXmWPkPRD8ACFh7vkvX4aqm4bKVm6KpSk9Tmm6`](https://expl
 - read_fact (80% royalty to verifiers): https://explorer.solana.com/tx/2K54hJtg9NPKmQsr3SzAhUmpHJL4Bx7bXV3uys1UkHxkKudxvN5Yj21gsxtKR91Y24Y4JMA2rHpo6wTQx2qDnK5F?cluster=devnet
 - question account: https://explorer.solana.com/address/6wYEGVradKvfFSdNA5Z7r5Bh3pGXxfGAC48HXT37euor?cluster=devnet
 - fact account: https://explorer.solana.com/address/7c1Cs532yrLYkzF9BxZWZZ2wvMJZDMns4ScbF9XbhYyQ?cluster=devnet
+
+**Earlier run, the one shown in the demo video** (28 Nov 2026, both verifiers registered here):
+- register_verifier (2rMZ…, device-token group check): https://explorer.solana.com/tx/5cuqqqg7DhF4M1AQNCqiiv9PGenSR82RSeWY3Hf3xhJZB7muMg4PT9jvFpwG51N466Ah5TabcaQo2H8hC6YjUwLf?cluster=devnet
+- register_verifier (Gb3A…, device-token group check): https://explorer.solana.com/tx/2kN8QdkWNM3NPusF2rRhygGsmwXkDwJCNbfWHuF1cvBJjs47mm2nz1LMseXeetMuHaoeNFQSHzxP8mFwZc5ysmFY?cluster=devnet
+- post_question (1.5 tUSDC escrowed): https://explorer.solana.com/tx/5CbSpgg7q7kYSiK3bSn2qrfJDSSAJA6vQ7c8XvGXg7RANmnYfs7hmcr7ueAxUSkfaHpiVAMjP8WKwvTsfsZStNzZ?cluster=devnet
+- commit_answer (2rMZ…): https://explorer.solana.com/tx/5zkrXfdijN2BKooamrsJ7oBJCaMMJReNntTGmb4P9BBqMLycXYMWSfoCdewSmWtKYjhE5Y4b79ACVmGvQAMqBgti?cluster=devnet
+- commit_answer (Gb3A…): https://explorer.solana.com/tx/4FDMuVbwN4TMQepfLuLKLysvaVKy79jY7ZrFb6DFx2MYzF6pszdpCoGW3v5Qmit21AFWabi1qzTYSvZvb9XSPQcd?cluster=devnet
+- reveal_answer (2rMZ…): https://explorer.solana.com/tx/5Zb736XQ4V1WvSh38zEh6k4ufH5WnwHCz5ukamuC7WiqJoiFvyfTeCsUHSyKHS4owbhWhEYPQZSdMndPRUkcpoBh?cluster=devnet
+- reveal_answer (Gb3A…): https://explorer.solana.com/tx/53mspC63VA9HQuV473jRWcXhMHyQuZ8C7DwQJHLbcYoAfpDxix2QGG5UncRayPbfSVg9a3GWCmDL12NebN7rDEdb?cluster=devnet
+- attest_evidence (2rMZ…): https://explorer.solana.com/tx/LipHyM1vegCqyHJeBpQFdJLGCQ3Gd2AXjW9HaUvFJvW6o68cEuUN9fMXzhUtJKXhHZcTf8rL97RjRijogSQiuLs?cluster=devnet
+- attest_evidence (Gb3A…): https://explorer.solana.com/tx/5xkWF6HJ3pdrRPYrsEBosRSvHNiihbCop84GetX73YhE7thPeusdNvMu8XGmpeAxTReqfKJuD2fVY87SNCMZ2WTi?cluster=devnet
+- resolve_question (2 paid, leftover refunded): https://explorer.solana.com/tx/4Y2xutUKjHR2mwRcaQ6g1QE1VZb7K7w6xBaqCZYAbhRaxoQZDqrAgp25sXedCEDsrihB71U1iB5QT1jeraBXNsSu?cluster=devnet
+- record_fact (7-day Fact): https://explorer.solana.com/tx/65daHULTqhiqwLeUYG3UrNWgfUWxeZtpXqNmg8q587mFu4VNmWdpMpaByB1E3Hdvj9SmzgtPKSbvybs5MaT7gBp9?cluster=devnet
+- read_fact (80% royalty to verifiers): https://explorer.solana.com/tx/5hwSGRVYRYc4DL24qB8fRgyzUoD2nTEeP4Tzz2VCMF4gU7E4UZG9Q8EpEscGcDdfGVuYnzX1LmfHpBofJgaeLBo7?cluster=devnet
+- question account: https://explorer.solana.com/address/34YJvoJ2TpU6w5jmac3SBw7JrAsqajjLMkB41QQbqdht?cluster=devnet
+- fact account: https://explorer.solana.com/address/9sGLkR6tZidTahMqabvAq4AeutrFcTTZuKJj6DUAPRDw?cluster=devnet
+
+**Live console**:
+- live console run (Firecrawl read the demo listing, bounty escrowed from https://nazar-plum.vercel.app): post_question https://explorer.solana.com/tx/1kCAu7ekuMqMaDVMvrDwMMnfLPgk3t298t7tbgpp65kVTJiFy13sZtYc2KEffNJycKNw4cMDrgFzPHhsyqjvd5h?cluster=devnet
 
 ## Run it
 Step-by-step runbooks: [program + devnet](docs/RUNBOOK_DEVNET.md) · [server + Supabase + Vercel](docs/RUNBOOK_SERVER.md) · [Android app](docs/RUNBOOK_APP.md) · [ElevenLabs agent](docs/ELEVENLABS_AGENT.md)
@@ -141,7 +169,11 @@ cd app && npm install && echo "EXPO_PUBLIC_API_BASE_URL=https://<web-url>" > .en
 - **Kavach (ETHGlobal Mumbai):** agents hire workers over x402; no device-level proof or reusable facts.
 
 ## Team
-TBD
+- **Soham Patil**: program, server, app, devnet deploy
+- **Veda Patki**
+- **Isha Palkar**
+
+Computer Engineering, VESIT Mumbai.
 
 ## License
 MIT

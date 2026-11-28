@@ -198,7 +198,7 @@ export async function ask(input: AskInput): Promise<string> {
       await ladderEvent(q.id, "call", "failed", "Call could not start", { error: String(e) });
     }
   } else {
-    await ladderEvent(q.id, "call", "skipped", callsConfigured() ? "No owner number to call" : "Calls not configured (ElevenLabs keys missing)");
+    await ladderEvent(q.id, "call", "skipped", callsConfigured() ? "Phone call skipped: no owner number to call" : "Phone call skipped: ElevenLabs isn't connected on this deployment");
   }
   await goHuman(await load(q.id));
   return q.id;
