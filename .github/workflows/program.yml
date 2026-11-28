@@ -33,8 +33,16 @@ jobs:
         run: command -v anchor || cargo install anchor-cli --version 0.32.3 --locked
       - run: npm ci
       - run: solana-keygen new --no-bip39-passphrase -s -o ~/.config/solana/id.json
-      - name: Build, sync program ID, test (13 tests on a local validator)
+      - name: Build and sync the program ID to this runner's keypair
         run: |
           anchor build
           anchor keys sync
-          anchor test
+          anchor build
+      - name: Start a local validator with the program loaded
+        run: |
+          solana-test-validator --reset --quiet --ledger /tmp/test-ledger \
+            --bpf-program "$(solana address -k target/deploy/nazar-keypair.json)" target/deploy/nazar.so > /tmp/validator.log 2>&1 &
+          for i in $(seq 1 60); do solana cluster-version -u http://127.0.0.1:8899 >/dev/null 2>&1 && break; sleep 1; done
+          solana program show "$(solana address -k target/deploy/nazar-keypair.json)" -u http://127.0.0.1:8899
+      - name: Test (13 tests)
+        run: anchor test --skip-local-validator --skip-build
