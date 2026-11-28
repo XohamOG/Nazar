@@ -20,8 +20,9 @@ export const env = {
   attestorKey: () => req("ATTESTOR_SECRET_KEY"),
   readerKey: () => opt("READER_SECRET_KEY"),
 
-  supabaseUrl: () => req("SUPABASE_URL"),
-  supabaseServiceKey: () => req("SUPABASE_SERVICE_ROLE_KEY"),
+  // Names set by Supabase's Vercel integration are accepted too (legacy and new API-key names).
+  supabaseUrl: () => opt("SUPABASE_URL") ?? opt("NEXT_PUBLIC_SUPABASE_URL") ?? req("SUPABASE_URL"),
+  supabaseServiceKey: () => opt("SUPABASE_SERVICE_ROLE_KEY") ?? opt("SUPABASE_SECRET_KEY") ?? req("SUPABASE_SERVICE_ROLE_KEY"),
 
   firecrawlKey: () => opt("FIRECRAWL_API_KEY"),
 
