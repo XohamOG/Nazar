@@ -15,6 +15,7 @@ export async function GET() {
       programId: c.programId.toBase58(),
       usdcMint: c.usdcMint.toBase58(),
       deviceTokenGroup: env.deviceGroup() ?? null,
+      demoMode: env.demoMode(),
     });
   } catch (e) {
     return fail(e, 500);

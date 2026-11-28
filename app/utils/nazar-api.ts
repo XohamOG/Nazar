@@ -7,6 +7,8 @@ export interface NazarConfig {
   programId: string
   usdcMint: string
   deviceTokenGroup: string | null
+  /** Server is in demo mode: no location check, every open job is listed. */
+  demoMode?: boolean
 }
 
 export interface Job {

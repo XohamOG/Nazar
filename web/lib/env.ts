@@ -43,6 +43,8 @@ export const env = {
   revealSecs: () => Number(opt("QUESTION_REVEAL_SECS") ?? 300),
   factTtlSecs: () => Number(opt("FACT_TTL_SECS") ?? 7 * 24 * 3600),
   defaultRadiusM: () => Number(opt("QUESTION_RADIUS_M") ?? 150),
+  /** Demo mode: the attestor skips the GPS-distance and "real outdoor photo" checks (labelled in the timeline). */
+  demoMode: () => opt("DEMO_MODE") === "true",
 };
 
 export const explorerTx = (sig: string) => `https://explorer.solana.com/tx/${sig}?cluster=${env.cluster()}`;

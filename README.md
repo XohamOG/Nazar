@@ -100,7 +100,8 @@ Sybil → one registration per device token. Copying → key-bound commit-reveal
 | Device-token check | Real Token-2022 group check in the program. **Devnet uses a mock group we created** because the Seeker Genesis Token only exists on mainnet; the mainnet SGT group is wired in and selectable by config |
 | Attestor | One server key (MVP). Vision check runs when `VISION_PROVIDER` is set; otherwise hash, GPS and time checks only (the timeline says which) |
 | Listing | TBD: real listing or our **labeled** demo listing page (`/demo/listing/...`) |
-| Phone call | Real ElevenLabs call to a teammate playing the owner |
+| Phone call | Built (ElevenLabs Agents, `web/lib/elevenlabs.ts`) but not used in the demo video; the ladder goes from the listing straight to verifiers when no call is configured |
+| Demo video run | Recorded with `DEMO_MODE=true`: the attestor skips the 150 m GPS check and the "real outdoor photo" check (the timeline says so), and the nameplate is a printed demo sign. Photo hash, capture time, nameplate text, commit-reveal and payouts are real. The two verifiers were two wallets on one phone: on devnet our test device tokens are one per wallet; a real Seeker Genesis Token is one per device |
 
 ## On-chain proof
 Program on devnet: [`CQSHq7MXmWPkPRD8ACFh7vkvX4aqm4bKVm6KpSk9Tmm6`](https://explorer.solana.com/address/CQSHq7MXmWPkPRD8ACFh7vkvX4aqm4bKVm6KpSk9Tmm6?cluster=devnet). One full question, run by `scripts/smoke-devnet.ts` (two script verifiers, attestor, resolve with payouts, Fact recorded, Fact bought by a second agent):

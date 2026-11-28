@@ -8,7 +8,7 @@ import { AppPage } from '@/components/app-page'
 import { AppText } from '@/components/app-text'
 import { AppButton } from '@/components/app-button'
 import { api, Job } from '@/utils/nazar-api'
-import { fmtCountdown, useLocationFix } from './use-nazar'
+import { fmtCountdown, useLocationFix, useNazarConfig } from './use-nazar'
 import { NAZAR } from './theme'
 
 Notifications.setNotificationHandler({
@@ -49,7 +49,7 @@ export function JobsFeature() {
           Notifications.scheduleNotificationAsync({
             content: {
               title: `New Nazar job · ${j.bounty ?? 0.5} tUSDC`,
-              body: `${j.building_name ?? 'A building'} is ${Math.round(j.distance_m)} m away. Verify the nameplate.`,
+              body: `${j.building_name ?? 'A building'}: photograph the nameplate and lock in your answer.`,
               data: { id: j.id },
             },
             trigger: null,
@@ -107,6 +107,7 @@ export function JobsFeature() {
 }
 
 function JobCard({ job, now }: { job: Job; now: number }) {
+  const demo = useNazarConfig().data?.demoMode === true
   const phaseLabel = job.phase === 'commit' ? 'Taking answers' : job.phase === 'reveal' ? 'Reveal open' : 'Closed'
   const deadline = job.phase === 'commit' ? job.commit_deadline : job.reveal_deadline
   return (
@@ -119,7 +120,7 @@ function JobCard({ job, now }: { job: Job; now: number }) {
       </View>
       <AppText style={{ opacity: 0.75, fontSize: 14 }}>{job.question_text}</AppText>
       <View style={styles.row}>
-        <AppText style={styles.meta}>{Math.round(job.distance_m)} m away</AppText>
+        <AppText style={styles.meta}>{demo ? 'demo job' : `${Math.round(job.distance_m)} m away`}</AppText>
         <AppText style={styles.meta}>
           {phaseLabel} · {fmtCountdown(deadline, now)}
         </AppText>

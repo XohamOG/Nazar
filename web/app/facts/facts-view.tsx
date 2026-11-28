@@ -121,7 +121,7 @@ export default function FactsView({ cluster }: { cluster: string }) {
                       <figure key={v.wallet}>
                         {v.photo_url && <img src={v.photo_url} alt="Nameplate photo taken by a verifier" />}
                         <figcaption>
-                          <span className="code">{v.wallet.slice(0, 6)}…</span> at {(v.evidence.lat_e6 / 1e6).toFixed(5)}, {(v.evidence.lon_e6 / 1e6).toFixed(5)}
+                          <span className="code">{v.wallet.slice(0, 6)}…</span> near {(v.evidence.lat_e6 / 1e6).toFixed(2)}, {(v.evidence.lon_e6 / 1e6).toFixed(2)}
                           <br />
                           <span className={v.hash_verified ? "ok" : "bad"}>
                             {v.hash_verified ? "Photo matches the hash saved on Solana" : "Photo does not match the saved hash"}

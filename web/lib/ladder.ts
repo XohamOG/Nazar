@@ -320,11 +320,13 @@ async function runAttestation(
   checks.photo_hash_ok = sha256(photo).toString("hex") === row.evidence.photo_sha256;
   if (!checks.photo_hash_ok) return fail("photo doesn't match its hash");
 
+  const demo = env.demoMode();
   const dist = haversineM(row.evidence.lat_e6 / 1e6, row.evidence.lon_e6 / 1e6, q.lat!, q.lon!);
   const margin = Math.min(Math.max(row.evidence.accuracy_m ?? 0, 0), 50);
   checks.distance_m = Math.round(dist);
   checks.gps_ok = dist <= q.radius_m + margin;
-  if (!checks.gps_ok) return fail(`photo taken ${Math.round(dist)} m away (limit ${q.radius_m} m)`);
+  if (demo) checks.gps_check = "skipped (demo mode)";
+  else if (!checks.gps_ok) return fail(`photo taken ${Math.round(dist)} m away (limit ${q.radius_m} m)`);
 
   const created = onq.createdAt.toNumber();
   const commitEnd = onq.commitDeadline.toNumber();
@@ -339,8 +341,8 @@ async function runAttestation(
       const sim = nameSimilarity(seen, q.building_name);
       const matches = sim >= 0.5;
       Object.assign(checks, { vision: v, name_similarity: Number(sim.toFixed(2)), nameplate_matches: matches });
-      if (v.is_photo_of_screen_or_print) return fail("looks like a photo of a screen or printout");
-      if (!v.is_real_outdoor_photo) return fail("doesn't look like a photo taken at a building");
+      if (!demo && v.is_photo_of_screen_or_print) return fail("looks like a photo of a screen or printout");
+      if (!demo && !v.is_real_outdoor_photo) return fail("doesn't look like a photo taken at a building");
       if (answer === ANSWER.YES && !matches) return fail(`answered YES but the nameplate reads "${v.building_name_seen ?? "—"}"`);
       if (answer === ANSWER.NO && matches) return fail(`answered NO but the nameplate matches "${q.building_name}"`);
     } catch (e) {
@@ -356,7 +358,9 @@ async function runAttestation(
     .update({ attestation: "passed", attest_reason: "ok", attest_detail: checks, attest_tx: sig, answer, revealed: true })
     .eq("question_id", q.id)
     .eq("verifier", c.verifier.toBase58());
-  await ladderEvent(q.id, "attest", "done", `Evidence from ${short(c.verifier)} passed (${checks.distance_m} m away)`, checks, sig);
+  const where = demo ? "demo mode, location not checked" : `${checks.distance_m} m away`;
+  const plate = checks.nameplate_matches ? ", nameplate matches" : "";
+  await ladderEvent(q.id, "attest", "done", `Evidence from ${short(c.verifier)} passed (${where}${plate})`, checks, sig);
 }
 
 async function advanceHuman(q: QuestionRow) {

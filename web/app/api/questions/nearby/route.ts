@@ -1,5 +1,6 @@
 import { db } from "@/lib/supabase";
 import { fail, json } from "@/lib/http";
+import { env } from "@/lib/env";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -10,7 +11,8 @@ export async function GET(req: Request) {
     const u = new URL(req.url);
     const lat = Number(u.searchParams.get("lat"));
     const lon = Number(u.searchParams.get("lon"));
-    const km = Number(u.searchParams.get("km") ?? 10);
+    // Demo mode: every open job is "nearby" (the location check is off; see DEMO_MODE in .env.example)
+    const km = env.demoMode() ? 20000 : Number(u.searchParams.get("km") ?? 10);
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) return fail("lat and lon are required");
     const { data, error } = await db().rpc("nearby_questions", { p_lat: lat, p_lon: lon, p_km: km });
     if (error) throw error;

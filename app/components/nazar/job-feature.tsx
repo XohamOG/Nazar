@@ -47,6 +47,7 @@ interface Shot {
 export function JobFeature({ id }: { id: string }) {
   const { account, connection, signMessage, signAndSendTransaction } = useMobileWallet()
   const config = useNazarConfig()
+  const demo = config.data?.demoMode === true
   const [permission, requestPermission] = useCameraPermissions()
   const camera = useRef<CameraView>(null)
   const [shot, setShot] = useState<Shot | null>(null)
@@ -201,10 +202,17 @@ export function JobFeature({ id }: { id: string }) {
 
         <View style={styles.stats}>
           <Stat label="bounty" value={`${q.bounty ?? 0.5} tUSDC`} color={NAZAR.saffron} />
-          <Stat label="distance" value={distance == null ? '—' : `${Math.round(distance)} m`} color={distance != null && distance > q.radius_m ? NAZAR.bad : NAZAR.text} />
+          {demo ? (
+            <Stat label="location" value="demo" />
+          ) : (
+            <Stat label="distance" value={distance == null ? '—' : `${Math.round(distance)} m`} color={distance != null && distance > q.radius_m ? NAZAR.bad : NAZAR.text} />
+          )}
           <Stat label={commitOpen ? 'commit closes' : 'reveal closes'} value={fmtCountdown(commitOpen ? q.commit_deadline : q.reveal_deadline, now)} />
         </View>
-        {distance != null && distance > q.radius_m && (
+        {demo && (
+          <AppText style={{ opacity: 0.7, fontSize: 13 }}>Demo mode: the location check is off for this demo. Photo, time and nameplate are still checked.</AppText>
+        )}
+        {!demo && distance != null && distance > q.radius_m && (
           <AppText style={{ color: NAZAR.bad, fontSize: 13 }}>
             You need to be within {q.radius_m} m of the building. Evidence from farther away fails attestation and is slashed.
           </AppText>
