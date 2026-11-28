@@ -11,41 +11,30 @@
 ## Smoke test output
 
 ```
-- register_verifier (2rMZ…, device-token group check): https://explorer.solana.com/tx/5cuqqqg7DhF4M1AQNCqiiv9PGenSR82RSeWY3Hf3xhJZB7muMg4PT9jvFpwG51N466Ah5TabcaQo2H8hC6YjUwLf?cluster=devnet
-- register_verifier (Gb3A…, device-token group check): https://explorer.solana.com/tx/2kN8QdkWNM3NPusF2rRhygGsmwXkDwJCNbfWHuF1cvBJjs47mm2nz1LMseXeetMuHaoeNFQSHzxP8mFwZc5ysmFY?cluster=devnet
-- post_question (1.5 tUSDC escrowed): https://explorer.solana.com/tx/5CbSpgg7q7kYSiK3bSn2qrfJDSSAJA6vQ7c8XvGXg7RANmnYfs7hmcr7ueAxUSkfaHpiVAMjP8WKwvTsfsZStNzZ?cluster=devnet
-Server responded with 429 Too Many Requests.  Retrying after 500ms delay...
-- commit_answer (2rMZ…): https://explorer.solana.com/tx/5zkrXfdijN2BKooamrsJ7oBJCaMMJReNntTGmb4P9BBqMLycXYMWSfoCdewSmWtKYjhE5Y4b79ACVmGvQAMqBgti?cluster=devnet
-Server responded with 429 Too Many Requests.  Retrying after 500ms delay...
-Server responded with 429 Too Many Requests.  Retrying after 1000ms delay...
-Server responded with 429 Too Many Requests.  Retrying after 1000ms delay...
-Server responded with 429 Too Many Requests.  Retrying after 500ms delay...
-- commit_answer (Gb3A…): https://explorer.solana.com/tx/4FDMuVbwN4TMQepfLuLKLysvaVKy79jY7ZrFb6DFx2MYzF6pszdpCoGW3v5Qmit21AFWabi1qzTYSvZvb9XSPQcd?cluster=devnet
-Server responded with 429 Too Many Requests.  Retrying after 1000ms delay...
+- post_question (1.5 tUSDC escrowed): https://explorer.solana.com/tx/4XcVM4iyfWTUvCnkX68DZdtazw7kxuAHR7XZvRW3rC2BpuCJ5yiQKwbDhnKcm3vjWYuefVSnTyHJeopapdfqScTE?cluster=devnet
+- commit_answer (2rMZ…): https://explorer.solana.com/tx/jnsHy855XrCGt58jnpTT3aJyz9JE85PqnyK3WNDVejfc3dDuYkfjMbexr2S2kzk2e4VT43XKyVVTV4cAEVFCxsT?cluster=devnet
+- commit_answer (Gb3A…): https://explorer.solana.com/tx/5dawspaYmVnQUXkMHaqAErj4cRKRz4GjqY4U9HxBtY2wBWyDhz694uWCQWYEQ1FKLcLC67rruKXrHRbPQGYdYURN?cluster=devnet
 waiting for the commit phase to end (chain clock)…
-Server responded with 429 Too Many Requests.  Retrying after 2000ms delay...
-- reveal_answer (2rMZ…): https://explorer.solana.com/tx/5Zb736XQ4V1WvSh38zEh6k4ufH5WnwHCz5ukamuC7WiqJoiFvyfTeCsUHSyKHS4owbhWhEYPQZSdMndPRUkcpoBh?cluster=devnet
-- reveal_answer (Gb3A…): https://explorer.solana.com/tx/53mspC63VA9HQuV473jRWcXhMHyQuZ8C7DwQJHLbcYoAfpDxix2QGG5UncRayPbfSVg9a3GWCmDL12NebN7rDEdb?cluster=devnet
-- attest_evidence (2rMZ…): https://explorer.solana.com/tx/LipHyM1vegCqyHJeBpQFdJLGCQ3Gd2AXjW9HaUvFJvW6o68cEuUN9fMXzhUtJKXhHZcTf8rL97RjRijogSQiuLs?cluster=devnet
-- attest_evidence (Gb3A…): https://explorer.solana.com/tx/5xkWF6HJ3pdrRPYrsEBosRSvHNiihbCop84GetX73YhE7thPeusdNvMu8XGmpeAxTReqfKJuD2fVY87SNCMZ2WTi?cluster=devnet
-- resolve_question (2 paid, leftover refunded): https://explorer.solana.com/tx/4Y2xutUKjHR2mwRcaQ6g1QE1VZb7K7w6xBaqCZYAbhRaxoQZDqrAgp25sXedCEDsrihB71U1iB5QT1jeraBXNsSu?cluster=devnet
-- record_fact (7-day Fact): https://explorer.solana.com/tx/65daHULTqhiqwLeUYG3UrNWgfUWxeZtpXqNmg8q587mFu4VNmWdpMpaByB1E3Hdvj9SmzgtPKSbvybs5MaT7gBp9?cluster=devnet
-- read_fact (80% royalty to verifiers): https://explorer.solana.com/tx/5hwSGRVYRYc4DL24qB8fRgyzUoD2nTEeP4Tzz2VCMF4gU7E4UZG9Q8EpEscGcDdfGVuYnzX1LmfHpBofJgaeLBo7?cluster=devnet
+- reveal_answer (2rMZ…): https://explorer.solana.com/tx/qCALub9bU269abFvaDSnhhiS3FtDqpVaFYNcG6ANpsWqRnfqz91H59gHq6izQcVAY7Hgq1ZvZYQ93nWDoepasUp?cluster=devnet
+- reveal_answer (Gb3A…): https://explorer.solana.com/tx/5EVYuks5PqntxxCCgQ9KW8hiYUZk4hqYwASedfCLBDZusEpDGE37RJScapgb7qhQxnMF2upe9H7Ka1a9Ap3FZEX1?cluster=devnet
+- attest_evidence (2rMZ…): https://explorer.solana.com/tx/4TxGB1YWTAX2QXrt5UpKF7YSXY6WCQbgdetsrsrszGbibHoP5empmzAZXRg3gpGMw4yZbAFnBvnUKXZngWDCFSVA?cluster=devnet
+- attest_evidence (Gb3A…): https://explorer.solana.com/tx/2RQGmfsk5UzFai3uSEqh2eCaxgW4NQVtrRV2C3fq94BNAJkKLwDCu9dRdt2hxP5ZPwyKPerJT6am7t5NFeEXQZ8V?cluster=devnet
+- resolve_question (2 paid, leftover refunded): https://explorer.solana.com/tx/29Njex7W1xRXngEz9u1cghttPRofdW9QVLNpxYpsTfG7xgJXL4hdkoQkz1DScYi6LqXp9T8sVYeWTDzq8YYrXG3Q?cluster=devnet
+- record_fact (7-day Fact): https://explorer.solana.com/tx/4Eg6Z7VN2Sxen9RrNVyqJjdjRV9P6WWaQWijSQGXGnzRn9beiVoYfJC6QVzd5ARAZcJesvXKNbx4NUnk9YbbSmHw?cluster=devnet
+- read_fact (80% royalty to verifiers): https://explorer.solana.com/tx/2K54hJtg9NPKmQsr3SzAhUmpHJL4Bx7bXV3uys1UkHxkKudxvN5Yj21gsxtKR91Y24Y4JMA2rHpo6wTQx2qDnK5F?cluster=devnet
 
-question 34YJvoJ2TpU6w5jmac3SBw7JrAsqajjLMkB41QQbqdht
-fact 9sGLkR6tZidTahMqabvAq4AeutrFcTTZuKJj6DUAPRDw
+question 6wYEGVradKvfFSdNA5Z7r5Bh3pGXxfGAC48HXT37euor
+fact 7c1Cs532yrLYkzF9BxZWZZ2wvMJZDMns4ScbF9XbhYyQ
 
 ## On-chain proof (paste into README)
-- register_verifier (2rMZ…, device-token group check): https://explorer.solana.com/tx/5cuqqqg7DhF4M1AQNCqiiv9PGenSR82RSeWY3Hf3xhJZB7muMg4PT9jvFpwG51N466Ah5TabcaQo2H8hC6YjUwLf?cluster=devnet
-- register_verifier (Gb3A…, device-token group check): https://explorer.solana.com/tx/2kN8QdkWNM3NPusF2rRhygGsmwXkDwJCNbfWHuF1cvBJjs47mm2nz1LMseXeetMuHaoeNFQSHzxP8mFwZc5ysmFY?cluster=devnet
-- post_question (1.5 tUSDC escrowed): https://explorer.solana.com/tx/5CbSpgg7q7kYSiK3bSn2qrfJDSSAJA6vQ7c8XvGXg7RANmnYfs7hmcr7ueAxUSkfaHpiVAMjP8WKwvTsfsZStNzZ?cluster=devnet
-- commit_answer (2rMZ…): https://explorer.solana.com/tx/5zkrXfdijN2BKooamrsJ7oBJCaMMJReNntTGmb4P9BBqMLycXYMWSfoCdewSmWtKYjhE5Y4b79ACVmGvQAMqBgti?cluster=devnet
-- commit_answer (Gb3A…): https://explorer.solana.com/tx/4FDMuVbwN4TMQepfLuLKLysvaVKy79jY7ZrFb6DFx2MYzF6pszdpCoGW3v5Qmit21AFWabi1qzTYSvZvb9XSPQcd?cluster=devnet
-- reveal_answer (2rMZ…): https://explorer.solana.com/tx/5Zb736XQ4V1WvSh38zEh6k4ufH5WnwHCz5ukamuC7WiqJoiFvyfTeCsUHSyKHS4owbhWhEYPQZSdMndPRUkcpoBh?cluster=devnet
-- reveal_answer (Gb3A…): https://explorer.solana.com/tx/53mspC63VA9HQuV473jRWcXhMHyQuZ8C7DwQJHLbcYoAfpDxix2QGG5UncRayPbfSVg9a3GWCmDL12NebN7rDEdb?cluster=devnet
-- attest_evidence (2rMZ…): https://explorer.solana.com/tx/LipHyM1vegCqyHJeBpQFdJLGCQ3Gd2AXjW9HaUvFJvW6o68cEuUN9fMXzhUtJKXhHZcTf8rL97RjRijogSQiuLs?cluster=devnet
-- attest_evidence (Gb3A…): https://explorer.solana.com/tx/5xkWF6HJ3pdrRPYrsEBosRSvHNiihbCop84GetX73YhE7thPeusdNvMu8XGmpeAxTReqfKJuD2fVY87SNCMZ2WTi?cluster=devnet
-- resolve_question (2 paid, leftover refunded): https://explorer.solana.com/tx/4Y2xutUKjHR2mwRcaQ6g1QE1VZb7K7w6xBaqCZYAbhRaxoQZDqrAgp25sXedCEDsrihB71U1iB5QT1jeraBXNsSu?cluster=devnet
-- record_fact (7-day Fact): https://explorer.solana.com/tx/65daHULTqhiqwLeUYG3UrNWgfUWxeZtpXqNmg8q587mFu4VNmWdpMpaByB1E3Hdvj9SmzgtPKSbvybs5MaT7gBp9?cluster=devnet
-- read_fact (80% royalty to verifiers): https://explorer.solana.com/tx/5hwSGRVYRYc4DL24qB8fRgyzUoD2nTEeP4Tzz2VCMF4gU7E4UZG9Q8EpEscGcDdfGVuYnzX1LmfHpBofJgaeLBo7?cluster=devnet
+- post_question (1.5 tUSDC escrowed): https://explorer.solana.com/tx/4XcVM4iyfWTUvCnkX68DZdtazw7kxuAHR7XZvRW3rC2BpuCJ5yiQKwbDhnKcm3vjWYuefVSnTyHJeopapdfqScTE?cluster=devnet
+- commit_answer (2rMZ…): https://explorer.solana.com/tx/jnsHy855XrCGt58jnpTT3aJyz9JE85PqnyK3WNDVejfc3dDuYkfjMbexr2S2kzk2e4VT43XKyVVTV4cAEVFCxsT?cluster=devnet
+- commit_answer (Gb3A…): https://explorer.solana.com/tx/5dawspaYmVnQUXkMHaqAErj4cRKRz4GjqY4U9HxBtY2wBWyDhz694uWCQWYEQ1FKLcLC67rruKXrHRbPQGYdYURN?cluster=devnet
+- reveal_answer (2rMZ…): https://explorer.solana.com/tx/qCALub9bU269abFvaDSnhhiS3FtDqpVaFYNcG6ANpsWqRnfqz91H59gHq6izQcVAY7Hgq1ZvZYQ93nWDoepasUp?cluster=devnet
+- reveal_answer (Gb3A…): https://explorer.solana.com/tx/5EVYuks5PqntxxCCgQ9KW8hiYUZk4hqYwASedfCLBDZusEpDGE37RJScapgb7qhQxnMF2upe9H7Ka1a9Ap3FZEX1?cluster=devnet
+- attest_evidence (2rMZ…): https://explorer.solana.com/tx/4TxGB1YWTAX2QXrt5UpKF7YSXY6WCQbgdetsrsrszGbibHoP5empmzAZXRg3gpGMw4yZbAFnBvnUKXZngWDCFSVA?cluster=devnet
+- attest_evidence (Gb3A…): https://explorer.solana.com/tx/2RQGmfsk5UzFai3uSEqh2eCaxgW4NQVtrRV2C3fq94BNAJkKLwDCu9dRdt2hxP5ZPwyKPerJT6am7t5NFeEXQZ8V?cluster=devnet
+- resolve_question (2 paid, leftover refunded): https://explorer.solana.com/tx/29Njex7W1xRXngEz9u1cghttPRofdW9QVLNpxYpsTfG7xgJXL4hdkoQkz1DScYi6LqXp9T8sVYeWTDzq8YYrXG3Q?cluster=devnet
+- record_fact (7-day Fact): https://explorer.solana.com/tx/4Eg6Z7VN2Sxen9RrNVyqJjdjRV9P6WWaQWijSQGXGnzRn9beiVoYfJC6QVzd5ARAZcJesvXKNbx4NUnk9YbbSmHw?cluster=devnet
+- read_fact (80% royalty to verifiers): https://explorer.solana.com/tx/2K54hJtg9NPKmQsr3SzAhUmpHJL4Bx7bXV3uys1UkHxkKudxvN5Yj21gsxtKR91Y24Y4JMA2rHpo6wTQx2qDnK5F?cluster=devnet
 ```
