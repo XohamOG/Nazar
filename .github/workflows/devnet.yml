@@ -122,6 +122,8 @@ jobs:
 
       - name: Wait for devnet SOL (send it to the deployer address)
         run: |
+          # reclaim SOL parked in upload buffers from an interrupted deploy
+          solana program close --buffers >/dev/null 2>&1 && echo "reclaimed leftover upload buffers" || true
           if solana program show "$PROGRAM_ID" >/dev/null 2>&1 && [ "$REDEPLOY" != "true" ]; then NEED=1.2; else NEED=5; fi
           echo "need $NEED SOL on $DEPLOYER"
           for i in $(seq 1 160); do
@@ -138,8 +140,17 @@ jobs:
           if solana program show "$PROGRAM_ID" >/dev/null 2>&1 && [ "$REDEPLOY" != "true" ]; then
             echo "already deployed"
           else
-            solana program deploy target/deploy/nazar.so --program-id target/deploy/nazar-keypair.json \
-              --with-compute-unit-price 50000 --max-sign-attempts 40 --use-rpc
+            # direct to validators (TPU) first; if that fails, reclaim the buffer and retry through the RPC
+            ok=0
+            for mode in tpu rpc; do
+              extra=""; [ "$mode" = rpc ] && extra="--use-rpc"
+              echo "deploying via $mode, balance $(solana balance)"
+              if timeout 900 solana program deploy target/deploy/nazar.so --program-id target/deploy/nazar-keypair.json \
+                   --with-compute-unit-price 100000 --max-sign-attempts 50 $extra; then ok=1; break; fi
+              echo "deploy via $mode failed; reclaiming the upload buffer"
+              solana program close --buffers || true
+            done
+            [ "$ok" = 1 ] || { echo "::error::deploy failed both ways"; exit 1; }
           fi
           solana program show "$PROGRAM_ID"
           ./scripts/sync-idl.sh
