@@ -34,9 +34,12 @@ Blocking decisions (marked ⛔) must be settled before M1/M2 can finish.
 | D26 | Who gets called | any scraped number · requester-typed or demo number | **Only the number the requester types or `DEMO_OWNER_PHONE`**; scraped numbers need `ALLOW_LISTING_CALLS=true` | DECIDED |
 | D27 | Android template | old `solana-mobile-expo-template` (Expo 52) · current `solana-mobile/templates` → `expo-web3js-wallet` (Expo 58, @wallet-ui) | **Current template** | DECIDED |
 | D28 | Program binary target | Anchor 0.32.3 default (SBPF v3, platform-tools v1.51.1) · SBPF v0 + platform-tools v1.48 | **SBPF v0 + v1.48** via `npm run build:program`: the Anchor default binary is refused by the Agave 2.3.13 validator (CI failed with "Program is not deployed"); v0 runs on every cluster. If devnet ever refuses v0, rebuild with `--arch v3 --tools-version v1.48` (also passes the 13 tests locally) | DECIDED |
+| D29 | Where the devnet deploy runs | a teammate's Linux PC · WSL on Windows · GitHub Actions | **GitHub Actions (`.github/workflows/devnet.yml`)**: runners can reach devnet; keys are generated in CI and committed only as an AES-256 encrypted backup (`devnet/keys.tar.gz.enc`, passphrase in the `NAZAR_KEYS_PASSPHRASE` secret); server keys go to Vercel through its API (`VERCEL_TOKEN`), never through chat or logs. Start it by changing `.github/devnet-run` | DECIDED |
+| D30 | Console visual direction | dark navy glass cards (first build) · light, quiet, one bold element | **Light and quiet, with a Mumbai railway station sign (yellow, Devanagari + Latin) as the hero**, the ladder drawn as a train route, Hind typeface, plain-language copy | DECIDED |
 
 ## Changelog
 - 2026-11-27: initial log created.
+- 2026-11-29 02:30 IST: D29 (deploy from GitHub Actions) and D30 (console redesign) added.
 - 2026-11-28 20:05 IST: D28 added (pinned SBPF v0 build after the CI program-test failure).
 - 2026-11-28 03:30 IST: D10, D17 decided; D23–D27 added while building M2–M4.
 - 2026-11-27 22:45 IST: D1–D4 decided (rental listing, 3 people, 2+ Android phones, GitHub + local). D7 pinned to Anchor 0.32.3 / Agave 2.3.13.

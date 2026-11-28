@@ -70,6 +70,8 @@ nazar/
 npm test                               # = npm run build:program + anchor test --skip-build (13 tests)
 anchor keys sync && npm run build:program   # first time on a new machine
 anchor deploy --provider.cluster devnet
+# devnet from CI (no local toolchain needed): edit .github/devnet-run and push → workflow "Devnet deploy"
+#   waits for SOL on the deployer, deploys, runs setup + smoke, syncs Vercel env, commits proof links
 # scripts (SOLANA_RPC_URL defaults to devnet)
 npx tsx scripts/setup-devnet.ts --verifier <PHONE_PUBKEY>
 npx tsx scripts/smoke-devnet.ts        # full lifecycle → Explorer links for README
