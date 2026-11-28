@@ -17,3 +17,6 @@ android/app/build/
 test-ledger/
 .DS_Store
 *.tsbuildinfo
+
+# Vercel CLI link folder
+.vercel/

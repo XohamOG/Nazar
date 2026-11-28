@@ -3,6 +3,8 @@
 Time needed: ~30 min. You need **~5 devnet SOL** (the program is ~540 KB; deploy rent is ≈ 3.8 SOL, plus fees and setup).
 
 ## Fastest path: one script (WSL Ubuntu, Linux or macOS)
+An AI agent with a shell can do all of this from `docs/LINUX_SETUP_AGENT.md`.
+
 ```bash
 curl -sSfL https://raw.githubusercontent.com/XohamOG/Nazar/main/scripts/devnet-oneshot.sh | bash
 # once the phones' wallet addresses are known (safe to re-run):

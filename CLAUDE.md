@@ -2,6 +2,8 @@
 
 Read this first. Then read `docs/DECISIONS.md` (what's decided) and `docs/MILESTONES.md` (what's next).
 
+**On the team's Linux PC doing the one-time devnet setup?** Follow `docs/LINUX_SETUP_AGENT.md` end to end.
+
 ## What Nazar is (one paragraph)
 Nazar is a pay-per-question oracle for AI agents. It answers questions about the physical world, like "Is flat 302 in Shanti Niwas still available, and does the building match the listing photos?" An agent asks; Nazar climbs a cost ladder: **web** (Firecrawl reads the listing), then **voice call** (an ElevenLabs agent phones the owner in Hindi), then **humans** (two nearby verifiers on Solana Mobile phones). The verifiers commit hidden answers + photo hashes on-chain, reveal after both commit, and get paid in USDC by a Solana program only if their answers agree and their evidence passes checks. The verified answer becomes an on-chain **Fact** with an expiry; later agents pay a small fee to read it, and most of that fee goes to the original verifiers as a royalty.
 

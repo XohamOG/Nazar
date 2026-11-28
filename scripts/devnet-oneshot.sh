@@ -51,12 +51,17 @@ main() {
   fi
   echo "system packages OK"
 
-  say "2/9 Rust"
-  if ! command -v cargo >/dev/null 2>&1; then
-    curl https://sh.rustup.rs -sSf | sh -s -- -y --profile minimal
+  say "2/9 Rust (rustup, stable)"
+  # Anchor 0.32.3 needs a recent stable rustc; an apt-installed Rust is too old, so always use rustup.
+  if ! command -v rustup >/dev/null 2>&1 && [ ! -x "$HOME/.cargo/bin/rustup" ]; then
+    curl https://sh.rustup.rs -sSf | sh -s -- -y --profile minimal --default-toolchain stable
   fi
   # shellcheck disable=SC1091
-  source "$HOME/.cargo/env"
+  [ -f "$HOME/.cargo/env" ] && source "$HOME/.cargo/env"
+  export PATH="$HOME/.cargo/bin:$PATH"
+  rustup toolchain install stable --profile minimal >/dev/null 2>&1 || true
+  rustup default stable >/dev/null 2>&1 || true
+  rustc --version
 
   say "3/9 Node 22"
   NODE_MAJOR=$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)
