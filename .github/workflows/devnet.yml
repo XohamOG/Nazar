@@ -1,0 +1,184 @@
+name: Devnet deploy
+
+# One-click (or one-commit) devnet setup on GitHub's runners:
+# keys -> pinned build -> wait for SOL -> deploy -> setup-devnet (tUSDC, device group, phones) ->
+# smoke test -> Vercel env -> commit program ID + proof links.
+# Secrets: NAZAR_KEYS_PASSPHRASE (required; encrypts the key backup committed to devnet/keys.tar.gz.enc),
+#          VERCEL_TOKEN (optional; pushes the server env vars to the Vercel project "nazar").
+# Start it: Actions -> Devnet deploy -> Run workflow, or change .github/devnet-run and push.
+on:
+  workflow_dispatch:
+    inputs:
+      redeploy:
+        description: "Upgrade the program even if it is already deployed"
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: [".github/devnet-run"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: devnet
+  cancel-in-progress: false
+
+jobs:
+  devnet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    env:
+      SOLANA_RPC_URL: https://api.devnet.solana.com
+      KEYS_PASS: ${{ secrets.NAZAR_KEYS_PASSPHRASE }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      REDEPLOY: ${{ inputs.redeploy || 'false' }}
+      VERIFIERS: --verifier GjsZArixaCENjbKSiQgKnmoYHhaXJbxDEh7Aa1VoWkkb --verifier 3XvVxo3PnviezJqZ1Cvg84oYndxyKKAusU7jGDP9mS7k
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: sudo apt-get update -q && sudo apt-get install -y -q libudev-dev pkg-config
+      - uses: actions/cache/restore@v4
+        id: tools
+        with:
+          path: |
+            ~/.cargo/bin/anchor
+            ~/solana-release
+          key: anchor-0.32.3-agave-2.3.13-v2
+      - name: Install Agave (Solana CLI) 2.3.13
+        run: |
+          [ -x ~/solana-release/bin/solana ] || curl -sSfL https://github.com/anza-xyz/agave/releases/download/v2.3.13/solana-release-x86_64-unknown-linux-gnu.tar.bz2 | tar xj -C ~
+          echo "$HOME/solana-release/bin" >> $GITHUB_PATH
+      - name: Install Anchor CLI 0.32.3
+        run: command -v anchor || cargo install anchor-cli --version 0.32.3 --locked
+      - uses: actions/cache/save@v4
+        if: steps.tools.outputs.cache-hit != 'true'
+        with:
+          path: |
+            ~/.cargo/bin/anchor
+            ~/solana-release
+          key: anchor-0.32.3-agave-2.3.13-v2
+      - run: npm ci
+
+      - name: Check secrets
+        run: |
+          if [ -z "$KEYS_PASS" ]; then echo "::error::Add the repository secret NAZAR_KEYS_PASSPHRASE first"; exit 1; fi
+          [ -n "$VERCEL_TOKEN" ] && echo "VERCEL_TOKEN is set" || echo "::warning::VERCEL_TOKEN not set; the Vercel env vars will have to be added by hand"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Restore the encrypted key backup, or create new keys
+        run: |
+          mkdir -p ~/.config/solana .keys target/deploy "$RUNNER_TEMP/k"
+          if [ -f devnet/keys.tar.gz.enc ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 300000 -pass env:KEYS_PASS -in devnet/keys.tar.gz.enc | tar xz -C "$RUNNER_TEMP/k"
+            cp "$RUNNER_TEMP/k/id.json" ~/.config/solana/id.json
+            cp "$RUNNER_TEMP/k/nazar-keypair.json" target/deploy/nazar-keypair.json
+            [ -d "$RUNNER_TEMP/k/keys" ] && cp -r "$RUNNER_TEMP/k/keys/." .keys/
+            echo "restored keys from devnet/keys.tar.gz.enc"
+          else
+            solana-keygen new --no-bip39-passphrase -s -o ~/.config/solana/id.json >/dev/null
+            solana-keygen new --no-bip39-passphrase -s -o target/deploy/nazar-keypair.json >/dev/null
+            echo "created a new deployer and program keypair"
+          fi
+          rm -rf "$RUNNER_TEMP/k"
+          chmod 600 ~/.config/solana/id.json target/deploy/nazar-keypair.json
+          solana config set -u "$SOLANA_RPC_URL" >/dev/null
+          echo "DEPLOYER=$(solana address)" >> "$GITHUB_ENV"
+          echo "PROGRAM_ID=$(solana address -k target/deploy/nazar-keypair.json)" >> "$GITHUB_ENV"
+
+      - name: Back up the keys (encrypted) to the repo
+        run: |
+          cat > "$RUNNER_TEMP/save-keys.sh" <<'EOF'
+          set -euo pipefail
+          S="$RUNNER_TEMP/stage"; rm -rf "$S"; mkdir -p "$S/keys"
+          cp ~/.config/solana/id.json "$S/id.json"
+          cp target/deploy/nazar-keypair.json "$S/nazar-keypair.json"
+          cp -r .keys/. "$S/keys/" 2>/dev/null || true
+          mkdir -p devnet
+          tar czf - -C "$S" . | openssl enc -aes-256-cbc -salt -pbkdf2 -iter 300000 -pass env:KEYS_PASS -out devnet/keys.tar.gz.enc
+          rm -rf "$S"
+          git add devnet/keys.tar.gz.enc
+          if ! git diff --cached --quiet; then
+            git commit -q -m "devnet: update encrypted key backup [skip ci]"
+            for i in 1 2 3 4; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && break; sleep 5; done
+          fi
+          EOF
+          bash "$RUNNER_TEMP/save-keys.sh"
+          echo "Deployer: \`$DEPLOYER\`  Program ID: \`$PROGRAM_ID\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Set the program ID and build (pinned SBPF v0 + platform-tools v1.48)
+        run: |
+          OLD=$(grep -oP 'declare_id!\("\K[^"]+' programs/nazar/src/lib.rs)
+          if [ "$OLD" != "$PROGRAM_ID" ]; then
+            sed -i "s/$OLD/$PROGRAM_ID/g" programs/nazar/src/lib.rs Anchor.toml
+            echo "program ID $OLD -> $PROGRAM_ID"
+          fi
+          npm run build:program
+          test "$(jq -r .address target/idl/nazar.json)" = "$PROGRAM_ID"
+
+      - name: Wait for devnet SOL (send it to the deployer address)
+        run: |
+          if solana program show "$PROGRAM_ID" >/dev/null 2>&1 && [ "$REDEPLOY" != "true" ]; then NEED=1.2; else NEED=5; fi
+          echo "need $NEED SOL on $DEPLOYER"
+          for i in $(seq 1 160); do
+            BAL=$(solana balance 2>/dev/null | awk '{print $1}'); BAL=${BAL:-0}
+            if awk -v b="$BAL" -v n="$NEED" 'BEGIN{exit !(b>=n)}'; then echo "balance $BAL SOL"; exit 0; fi
+            if [ "$i" -le 3 ]; then solana airdrop 2 >/dev/null 2>&1 || true; fi
+            [ $((i % 4)) -eq 1 ] && echo "::notice::Send $NEED devnet SOL to $DEPLOYER (balance now $BAL)"
+            sleep 30
+          done
+          echo "::error::No SOL arrived within 80 minutes"; exit 1
+
+      - name: Deploy
+        run: |
+          if solana program show "$PROGRAM_ID" >/dev/null 2>&1 && [ "$REDEPLOY" != "true" ]; then
+            echo "already deployed"
+          else
+            solana program deploy target/deploy/nazar.so --program-id target/deploy/nazar-keypair.json \
+              --with-compute-unit-price 50000 --max-sign-attempts 40 --use-rpc
+          fi
+          solana program show "$PROGRAM_ID"
+          ./scripts/sync-idl.sh
+
+      - name: Configure devnet (tUSDC, device-token group, config, agent wallets, demo phones)
+        run: |
+          npx tsx scripts/setup-devnet.ts $VERIFIERS
+          bash "$RUNNER_TEMP/save-keys.sh"
+
+      - name: Smoke test (full question lifecycle on devnet)
+        id: smoke
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          npx tsx scripts/smoke-devnet.ts 2>&1 | tee "$RUNNER_TEMP/smoke.txt"
+      - name: Back up keys after the smoke test
+        if: always()
+        run: bash "$RUNNER_TEMP/save-keys.sh" || true
+
+      - name: Push the server env vars to Vercel
+        run: node scripts/vercel-env.mjs --project nazar --team xohamogs-projects
+
+      - name: Commit the program ID, IDL and proof links
+        run: |
+          python3 scripts/fill-readme-proof.py "$PROGRAM_ID" "$RUNNER_TEMP/smoke.txt"
+          mkdir -p devnet
+          { echo "# Devnet deployment"; echo; echo "- Program: \`$PROGRAM_ID\`"; echo "- Upgrade authority / deployer: \`$DEPLOYER\`";
+            jq -r '"- tUSDC mint: `\(.usdcMint)`\n- Device-token group: `\(.deviceGroup)`\n- Treasury: `\(.treasury)`\n- Agent: `\(.agent)`\n- Attestor: `\(.attestor)`"' .keys/devnet-state.json;
+            echo; echo "## Smoke test output"; echo; echo '```'; cat "$RUNNER_TEMP/smoke.txt" 2>/dev/null; echo '```'; } > devnet/DEPLOYMENT.md
+          git add programs/nazar/src/lib.rs Anchor.toml web/lib/idl README.md docs/SUBMISSION.md devnet/DEPLOYMENT.md
+          git status --short
+          if ! git diff --cached --quiet; then
+            git commit -q -m "Devnet deploy: program $PROGRAM_ID, proof links"
+            for i in 1 2 3 4; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && break; sleep 5; done
+          fi
+          {
+            echo "### Devnet"
+            echo "- Program: https://explorer.solana.com/address/$PROGRAM_ID?cluster=devnet"
+            echo "- Smoke test: ${{ steps.smoke.outcome }}"
+            grep -E '^- .*explorer.solana.com' "$RUNNER_TEMP/smoke.txt" | sort -u || true
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ "${{ steps.smoke.outcome }}" = "success" ] || { echo "::warning::Smoke test failed; see its step log"; }
