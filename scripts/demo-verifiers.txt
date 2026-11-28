@@ -1,0 +1,4 @@
+# Wallet addresses of the demo phones (public keys only). devnet-oneshot.sh / setup-devnet fund each with
+# 0.05 SOL, 100 tUSDC and one mock device token when no --verifier arguments are given.
+GjsZArixaCENjbKSiQgKnmoYHhaXJbxDEh7Aa1VoWkkb
+3XvVxo3PnviezJqZ1Cvg84oYndxyKKAusU7jGDP9mS7k

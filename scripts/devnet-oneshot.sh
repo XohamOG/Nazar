@@ -82,6 +82,15 @@ main() {
     git clone "$REPO_URL" "$REPO_DIR"
   fi
   cd "$REPO_DIR"
+  # No --verifier given: use the demo phones listed in scripts/demo-verifiers.txt
+  if [ ${#VERIFIER_ARGS[@]} -eq 0 ] && [ -f scripts/demo-verifiers.txt ]; then
+    while IFS= read -r v; do
+      v=$(printf '%s' "$v" | tr -d '\r ')
+      case "$v" in ""|\#*) continue;; esac
+      VERIFIER_ARGS+=(--verifier "$v")
+    done < scripts/demo-verifiers.txt
+    echo "verifier phones: ${VERIFIER_ARGS[*]}"
+  fi
   npm ci --no-audit --no-fund
   solana config set -u "$RPC" >/dev/null
   [ -f "$HOME/.config/solana/id.json" ] || solana-keygen new --no-bip39-passphrase -s -o "$HOME/.config/solana/id.json"
