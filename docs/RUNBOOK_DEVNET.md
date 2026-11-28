@@ -2,6 +2,14 @@
 
 Time needed: ~30 min. You need **~5 devnet SOL** (the program is ~540 KB; deploy rent is ≈ 3.8 SOL, plus fees and setup).
 
+## Fastest path: one script (WSL Ubuntu, Linux or macOS)
+```bash
+curl -sSfL https://raw.githubusercontent.com/XohamOG/Nazar/main/scripts/devnet-oneshot.sh | bash
+# once the phones' wallet addresses are known (safe to re-run):
+curl -sSfL https://raw.githubusercontent.com/XohamOG/Nazar/main/scripts/devnet-oneshot.sh | bash -s -- --verifier <PHONE1> --verifier <PHONE2>
+```
+It installs the toolchain, builds (pinned SBPF v0), waits for 5 devnet SOL (it prints the address to paste into faucet.solana.com), deploys, runs `setup-devnet` and `smoke-devnet`, and writes `summary.txt`, `idl/` and a **private** `secrets.env` (for Vercel) to `~/nazar-devnet` (on WSL: `C:\Users\<you>\nazar-devnet`). Steps 0–5 below are the same thing by hand.
+
 ## 0. Toolchain (once)
 ```bash
 # Rust (stable) — https://rustup.rs
