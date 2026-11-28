@@ -33,7 +33,6 @@ jobs:
       KEYS_PASS: ${{ secrets.NAZAR_KEYS_PASSPHRASE }}
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       REDEPLOY: ${{ inputs.redeploy || 'false' }}
-      VERIFIERS: --verifier GjsZArixaCENjbKSiQgKnmoYHhaXJbxDEh7Aa1VoWkkb --verifier 3XvVxo3PnviezJqZ1Cvg84oYndxyKKAusU7jGDP9mS7k
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -157,6 +156,8 @@ jobs:
 
       - name: Configure devnet (tUSDC, device-token group, config, agent wallets, demo phones)
         run: |
+          VERIFIERS=$(grep -vE '^\s*(#|$)' scripts/demo-verifiers.txt | tr -d '\r ' | sed 's/^/--verifier /' | tr '\n' ' ')
+          echo "phones: $VERIFIERS"
           npx tsx scripts/setup-devnet.ts $VERIFIERS
           bash "$RUNNER_TEMP/save-keys.sh"
 
