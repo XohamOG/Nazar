@@ -1,7 +1,10 @@
-import Snackbar from 'react-native-snackbar'
-import { formatError } from '@/utils/format-error'
+import { Platform, ToastAndroid, Alert } from 'react-native'
+import { formatError } from './format-error'
 
-/** Surface a failed wallet or RPC action to the user instead of leaving it in the console. */
+// Uses React Native's built-in toast (react-native-snackbar from the template fails on the current Android Gradle plugin).
 export function showError(title: string, error: unknown) {
-  Snackbar.show({ duration: Snackbar.LENGTH_LONG, text: `${title}: ${formatError(error)}` })
+  const text = `${title}: ${formatError(error)}`
+  if (Platform.OS === 'android') ToastAndroid.show(text, ToastAndroid.LONG)
+  else Alert.alert(title, formatError(error))
+  console.log(text, error)
 }
