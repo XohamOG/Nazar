@@ -1,10 +1,9 @@
-import { Platform, ToastAndroid, Alert } from 'react-native'
+import { Alert } from 'react-native'
 import { formatError } from './format-error'
 
-// Uses React Native's built-in toast (react-native-snackbar from the template fails on the current Android Gradle plugin).
+// A dialog (not a toast) so the full wallet / network error can be read and screenshotted.
 export function showError(title: string, error: unknown) {
-  const text = `${title}: ${formatError(error)}`
-  if (Platform.OS === 'android') ToastAndroid.show(text, ToastAndroid.LONG)
-  else Alert.alert(title, formatError(error))
-  console.log(text, error)
+  const text = formatError(error)
+  Alert.alert(title, text)
+  console.log(`${title}: ${text}`, error)
 }
