@@ -87,7 +87,7 @@ Tools: `nazar_ask` (start a question), `nazar_status` (advance + read the answer
 - **Program:** 13/13 Anchor tests (`tests/nazar.ts`): happy path, copy attack, wrong salt, late commit, quorum vs dissent, no-show slash, failed-evidence slash, device-token group check, one device per verifier, cancel rules, royalty split, double-resolve, attestor-only.
 - **App ↔ server ↔ program:** `scripts/integration-local.ts` runs two "phones" with the Android app's own instruction builders and hashing against the server's chain client on a local validator: register → commit → reveal → attest → resolve (both paid) → record Fact → second agent buys it. Evidence hashes and commitments match byte for byte.
 - **Server helpers:** `web/scripts/unit.ts`: webhook HMAC (valid/tampered/stale), call parsing (Hindi "haan"), nameplate matching, MWA signature slicing, distance.
-- **Builds:** `anchor build`, `next build`, `tsc` for app and web, and a Metro/Hermes Android bundle (`expo export -p android`).
+- **Builds:** `npm run build:program` (Anchor, SBPF v0), `next build`, `tsc` for app and web, and a Metro/Hermes Android bundle (`expo export -p android`).
 
 ## Threat model (summary)
 Sybil → one registration per device token. Copying → key-bound commit-reveal. Collusion → independent evidence checks + stake + reputation. GPS spoofing → camera-only capture + nameplate check (Key Attestation on the roadmap). Single attestor → can only mark Passed/Failed, can't move funds; multi-attestor on the roadmap. Unwanted AI calls → only the number the requester types or the demo owner; scraped numbers are never auto-dialed. See [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md).
@@ -109,8 +109,8 @@ Sybil → one registration per device token. Copying → key-bound commit-reveal
 Step-by-step runbooks: [program + devnet](docs/RUNBOOK_DEVNET.md) · [server + Supabase + Vercel](docs/RUNBOOK_SERVER.md) · [Android app](docs/RUNBOOK_APP.md) · [ElevenLabs agent](docs/ELEVENLABS_AGENT.md)
 ```bash
 # program
-npm install && anchor build && anchor test
-anchor keys sync && anchor build && anchor deploy --provider.cluster devnet && ./scripts/sync-idl.sh
+npm install && npm test                             # pinned build (SBPF v0, platform-tools v1.48) + 13 tests
+anchor keys sync && npm run build:program && anchor deploy --provider.cluster devnet && ./scripts/sync-idl.sh
 npx tsx scripts/setup-devnet.ts --verifier <PHONE_PUBKEY> --verifier <PHONE_PUBKEY>
 npx tsx scripts/smoke-devnet.ts                     # prints Explorer links
 

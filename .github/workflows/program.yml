@@ -40,8 +40,8 @@ jobs:
           key: anchor-0.32.3-agave-2.3.13-v2
       - run: npm ci
       - run: solana-keygen new --no-bip39-passphrase -s -o ~/.config/solana/id.json
-      - name: Build
-        run: anchor build
+      - name: Build (pinned SBPF v0 + platform-tools v1.48, see CLAUDE.md gotchas)
+        run: npm run build:program
       - name: Inspect the build
         run: |
           ls -la target/deploy

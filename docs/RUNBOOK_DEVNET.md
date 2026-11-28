@@ -26,16 +26,16 @@ Get SOL at https://faucet.solana.com (sign in with GitHub for the higher limit).
 ```bash
 git clone https://github.com/XohamOG/nazar && cd nazar
 npm install
-anchor build
+npm run build:program     # = anchor build --tools-version v1.48 --arch v0
 anchor keys sync          # gives the program YOUR program ID (updates lib.rs + Anchor.toml)
-anchor build              # rebuild with the new ID
-anchor test               # 13 tests should pass on a local validator
+npm test                  # rebuilds with the new ID, then 13 tests on a local validator
 ```
+**Don't use bare `anchor build` / `anchor test`:** Anchor 0.32.3 defaults to SBPF v3 with platform-tools v1.51.1, and the Agave 2.3.13 validator refuses that binary ("Program is not deployed"). The npm scripts pin `--arch v0 --tools-version v1.48`, which runs everywhere.
 If `anchor test` says port 8899 is in use, stop any running `solana-test-validator`.
 
 ## 3. Deploy
 ```bash
-anchor deploy --provider.cluster devnet
+anchor deploy --provider.cluster devnet     # deploys target/deploy/nazar.so from npm run build:program
 solana program show <PROGRAM_ID> -u devnet
 ```
 Commit the `anchor keys sync` change (`programs/nazar/src/lib.rs`, `Anchor.toml`) and push. **Put the program ID in README** (top table).

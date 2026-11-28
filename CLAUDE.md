@@ -65,8 +65,8 @@ nazar/
 ## Commands (fill in as they become real)
 ```bash
 # program (Anchor 0.32.3, Agave 2.3.13) — see docs/RUNBOOK_DEVNET.md
-anchor build && anchor test            # 13 tests on a local validator
-anchor keys sync && anchor build       # first time on a new machine
+npm test                               # = npm run build:program + anchor test --skip-build (13 tests)
+anchor keys sync && npm run build:program   # first time on a new machine
 anchor deploy --provider.cluster devnet
 # scripts (SOLANA_RPC_URL defaults to devnet)
 npx tsx scripts/setup-devnet.ts --verifier <PHONE_PUBKEY>
@@ -81,6 +81,7 @@ cd app && npx tsc --noEmit && npx expo run:android
 ```
 
 ## Gotchas learned so far
+- **Never run bare `anchor build`.** Anchor CLI 0.32.3 defaults to `--arch v3 --tools-version v1.51.1`, which the Agave 2.3.13 validator rejects ("Program is not deployed" / "Unsupported program id"). Use `npm run build:program` (`--tools-version v1.48 --arch v0`), and `anchor test --skip-build` after it.
 - Platform-tools Rust is 1.84: `Cargo.lock` pins `blake3 = 1.8.2` (newer pulls an edition-2024 crate). Keep the lockfile committed; don't `cargo update` blindly.
 - The local validator's clock can lag wall time: wait on `getBlockTime`, not `Date.now()` (see `smoke-devnet.ts`).
 - Token-2022 group setup needs `confirmed` commitment between steps (see `scripts/lib/nazar.ts`).

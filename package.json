@@ -4,7 +4,8 @@
   "license": "MIT",
   "scripts": {
     "lint": "prettier */*.js \"*/**/*{.js,.ts}\" --check",
-    "test": "anchor test",
+    "build:program": "anchor build --tools-version v1.48 --arch v0",
+    "test": "npm run build:program && anchor test --skip-build",
     "setup:devnet": "tsx scripts/setup-devnet.ts",
     "smoke:devnet": "tsx scripts/smoke-devnet.ts"
   },
