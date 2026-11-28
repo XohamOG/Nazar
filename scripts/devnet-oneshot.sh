@@ -59,20 +59,51 @@ main() {
   source "$HOME/.cargo/env"
 
   say "3/9 Node 22"
-  if ! command -v node >/dev/null 2>&1 || [ "$(node -p 'process.versions.node.split(".")[0]')" -lt 20 ]; then
-    curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - || true
-    sudo apt-get install -y -q nodejs || echo "(apt reported errors in other packages; checking node)"
+  NODE_MAJOR=$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)
+  if [ "$NODE_MAJOR" -lt 20 ]; then
+    # user-space install via nvm (no apt, so broken system packages don't matter)
+    export NVM_DIR="$HOME/.nvm"
+    [ -s "$NVM_DIR/nvm.sh" ] || curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+    set +eu
+    # shellcheck disable=SC1091
+    . "$NVM_DIR/nvm.sh"
+    nvm install 22 >/dev/null && nvm use 22 >/dev/null
+    set -eu
   fi
   node --version
+  [ "$(node -p 'process.versions.node.split(".")[0]')" -ge 20 ] || { echo "Node 20+ is required"; exit 1; }
 
-  say "4/9 Agave (Solana CLI) 2.3.13"
-  SOLBIN="$HOME/.local/share/solana/install/active_release/bin"
+  say "4/9 Agave (Solana CLI) 2.3.13 + platform-tools v1.48 (downloaded with curl)"
+  SOLROOT="$HOME/.local/share/solana/install"
+  SOLBIN="$SOLROOT/active_release/bin"
+  DL="$HOME/.cache/nazar-dl"
+  mkdir -p "$DL"
   if ! "$SOLBIN/solana" --version 2>/dev/null | grep -q "2.3.13"; then
-    sh -c "$(curl -sSfL https://release.anza.xyz/v2.3.13/install)"
+    curl -fL --retry 5 --retry-delay 3 -o "$DL/solana-release.tar.bz2" \
+      https://github.com/anza-xyz/agave/releases/download/v2.3.13/solana-release-x86_64-unknown-linux-gnu.tar.bz2
+    rm -rf "$SOLROOT/releases/2.3.13" && mkdir -p "$SOLROOT/releases/2.3.13"
+    tar xjf "$DL/solana-release.tar.bz2" -C "$SOLROOT/releases/2.3.13"
+    rm -rf "$SOLROOT/active_release"
+    ln -s "$SOLROOT/releases/2.3.13/solana-release" "$SOLROOT/active_release"
+    rm -f "$DL/solana-release.tar.bz2"
   fi
   export PATH="$SOLBIN:$PATH"
   grep -q "active_release/bin" "$HOME/.bashrc" 2>/dev/null || echo "export PATH=\"$SOLBIN:\$PATH\"" >> "$HOME/.bashrc"
   solana --version
+  # cargo-build-sbf's own downloader may not reach GitHub; pre-fill its cache with curl.
+  PT="$HOME/.cache/solana/v1.48/platform-tools"
+  if [ ! -x "$PT/rust/bin/rustc" ]; then
+    curl -fL --retry 5 --retry-delay 3 -o "$DL/platform-tools.tar.bz2" \
+      https://github.com/anza-xyz/platform-tools/releases/download/v1.48/platform-tools-linux-x86_64.tar.bz2
+    rm -rf "$DL/pt" && mkdir -p "$DL/pt"
+    tar xjf "$DL/platform-tools.tar.bz2" -C "$DL/pt"
+    RUSTC=$(find "$DL/pt" -path '*/rust/bin/rustc' | head -1)
+    [ -n "$RUSTC" ] || { echo "platform-tools archive looks wrong"; exit 1; }
+    SRC=$(dirname "$(dirname "$(dirname "$RUSTC")")")
+    mkdir -p "$(dirname "$PT")" && rm -rf "$PT" && mv "$SRC" "$PT"
+    rm -rf "$DL/pt" "$DL/platform-tools.tar.bz2"
+  fi
+  "$PT/rust/bin/rustc" --version
 
   say "5/9 Anchor CLI 0.32.3 (first time: ~5 min compile)"
   if ! anchor --version 2>/dev/null | grep -q "0.32.3"; then
