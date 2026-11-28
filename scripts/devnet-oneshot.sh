@@ -39,10 +39,17 @@ main() {
   mkdir -p "$OUT/idl"
 
   say "1/9 System packages"
-  if ! dpkg -s build-essential pkg-config libudev-dev libssl-dev >/dev/null 2>&1; then
-    sudo apt-get update -q
-    sudo apt-get install -y -q build-essential pkg-config libudev-dev libssl-dev git curl bzip2 ca-certificates
+  NEEDED="build-essential pkg-config libudev-dev libssl-dev git curl bzip2 ca-certificates"
+  # shellcheck disable=SC2086
+  if ! dpkg -s $NEEDED >/dev/null 2>&1; then
+    sudo apt-get update -q || true
+    # apt can fail on unrelated half-configured packages (e.g. a DKMS kernel module); only ours matter
+    # shellcheck disable=SC2086
+    sudo apt-get install -y -q $NEEDED || echo "(apt reported errors in other packages; checking ours)"
+    # shellcheck disable=SC2086
+    dpkg -s $NEEDED >/dev/null 2>&1 || { echo "Missing system packages: $NEEDED"; exit 1; }
   fi
+  echo "system packages OK"
 
   say "2/9 Rust"
   if ! command -v cargo >/dev/null 2>&1; then
@@ -53,8 +60,8 @@ main() {
 
   say "3/9 Node 22"
   if ! command -v node >/dev/null 2>&1 || [ "$(node -p 'process.versions.node.split(".")[0]')" -lt 20 ]; then
-    curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
-    sudo apt-get install -y -q nodejs
+    curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - || true
+    sudo apt-get install -y -q nodejs || echo "(apt reported errors in other packages; checking node)"
   fi
   node --version
 
