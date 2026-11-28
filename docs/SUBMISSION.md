@@ -10,7 +10,7 @@ Commit-reveal attestations from one-device-one-verifier Seeker phones, paid in U
 
 **Category:** Agentic / AI (also: Mobile, DePIN)
 
-**Contract address (devnet):** `TBD: program ID after deploy`
+**Contract address (devnet):** `CQSHq7MXmWPkPRD8ACFh7vkvX4aqm4bKVm6KpSk9Tmm6`
 
 **Hub:** Mumbai, India
 

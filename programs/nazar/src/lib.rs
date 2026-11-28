@@ -18,7 +18,7 @@ pub mod state;
 
 use instructions::*;
 
-declare_id!("Fg8Z63eRXG2953qtWNPBc215QACVGuc4xMbv949gwV6J");
+declare_id!("CQSHq7MXmWPkPRD8ACFh7vkvX4aqm4bKVm6KpSk9Tmm6");
 
 #[program]
 pub mod nazar {

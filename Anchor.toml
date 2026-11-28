@@ -8,10 +8,10 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-nazar = "Fg8Z63eRXG2953qtWNPBc215QACVGuc4xMbv949gwV6J"
+nazar = "CQSHq7MXmWPkPRD8ACFh7vkvX4aqm4bKVm6KpSk9Tmm6"
 
 [programs.devnet]
-nazar = "Fg8Z63eRXG2953qtWNPBc215QACVGuc4xMbv949gwV6J"
+nazar = "CQSHq7MXmWPkPRD8ACFh7vkvX4aqm4bKVm6KpSk9Tmm6"
 
 [provider]
 cluster = "localnet"

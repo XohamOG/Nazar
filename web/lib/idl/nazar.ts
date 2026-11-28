@@ -5,7 +5,7 @@
  * IDL can be found at `target/idl/nazar.json`.
  */
 export type Nazar = {
-  "address": "Fg8Z63eRXG2953qtWNPBc215QACVGuc4xMbv949gwV6J",
+  "address": "CQSHq7MXmWPkPRD8ACFh7vkvX4aqm4bKVm6KpSk9Tmm6",
   "metadata": {
     "name": "nazar",
     "version": "0.1.0",
