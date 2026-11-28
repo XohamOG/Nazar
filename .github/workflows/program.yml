@@ -18,34 +18,56 @@ jobs:
           node-version: 22
           cache: npm
       - run: sudo apt-get update -q && sudo apt-get install -y -q libudev-dev pkg-config
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
+        id: tools
         with:
           path: |
             ~/.cargo/bin/anchor
-            ~/.cache/solana
             ~/solana-release
-          key: anchor-0.32.3-agave-2.3.13-v1
+          key: anchor-0.32.3-agave-2.3.13-v2
       - name: Install Agave (Solana CLI) 2.3.13
         run: |
           [ -x ~/solana-release/bin/solana ] || curl -sSfL https://github.com/anza-xyz/agave/releases/download/v2.3.13/solana-release-x86_64-unknown-linux-gnu.tar.bz2 | tar xj -C ~
           echo "$HOME/solana-release/bin" >> $GITHUB_PATH
       - name: Install Anchor CLI 0.32.3
         run: command -v anchor || cargo install anchor-cli --version 0.32.3 --locked
+      - uses: actions/cache/save@v4
+        if: steps.tools.outputs.cache-hit != 'true'
+        with:
+          path: |
+            ~/.cargo/bin/anchor
+            ~/solana-release
+          key: anchor-0.32.3-agave-2.3.13-v2
       - run: npm ci
       - run: solana-keygen new --no-bip39-passphrase -s -o ~/.config/solana/id.json
-      - name: Build and sync the program ID to this runner's keypair
+      - name: Build
+        run: anchor build
+      - name: Inspect the build
         run: |
-          anchor build
-          anchor keys sync
-          anchor build
-      - name: Start a local validator with the program loaded
+          ls -la target/deploy
+          sha256sum target/deploy/nazar.so
+          readelf -h target/deploy/nazar.so | grep -E "Machine|Flags"
+          rustup toolchain list -v
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nazar-program
+          path: target/deploy/nazar.so
+      - name: Start a local validator with the program loaded at its declared ID
         run: |
+          PROGRAM_ID=$(grep -oP 'declare_id!\("\K[^"]+' programs/nazar/src/lib.rs)
+          echo "PROGRAM_ID=$PROGRAM_ID" >> "$GITHUB_ENV"
           solana-test-validator --reset --quiet --ledger /tmp/test-ledger \
-            --bpf-program "$(solana address -k target/deploy/nazar-keypair.json)" target/deploy/nazar.so > /tmp/validator.log 2>&1 &
+            --bpf-program "$PROGRAM_ID" target/deploy/nazar.so > /tmp/validator.log 2>&1 &
           for i in $(seq 1 60); do solana cluster-version -u http://127.0.0.1:8899 >/dev/null 2>&1 && break; sleep 1; done
-          solana program show "$(solana address -k target/deploy/nazar-keypair.json)" -u http://127.0.0.1:8899
+          sleep 3
+          solana program show "$PROGRAM_ID" -u http://127.0.0.1:8899
       - name: Test (13 tests)
         env:
           ANCHOR_PROVIDER_URL: http://127.0.0.1:8899
           ANCHOR_WALLET: /home/runner/.config/solana/id.json
         run: npx ts-mocha -p ./tsconfig.json -t 1000000 'tests/**/*.ts'
+      - name: Validator log (on failure)
+        if: failure()
+        run: |
+          cat /tmp/validator.log || true
+          grep -iE "$PROGRAM_ID|verif|elf|fail" /tmp/test-ledger/validator.log | tail -60 || true
