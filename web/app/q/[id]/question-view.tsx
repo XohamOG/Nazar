@@ -35,18 +35,10 @@ interface Q {
 }
 
 const LIVE = new Set(["web", "calling", "human"]);
-const LABEL: Record<number, string> = { 0: "NO", 1: "YES", 2: "CAN'T TELL" };
-const STEP: Record<string, string> = {
-  web: "Rung 1 · Firecrawl",
-  call: "Rung 2 · ElevenLabs call",
-  human: "Rung 3 · Solana",
-  commit: "Commit",
-  reveal: "Reveal",
-  attest: "Attestor",
-  resolve: "Resolve",
-  fact: "Fact",
-  fact_read: "Fact read",
-};
+const LABEL: Record<number, string> = { 0: "No", 1: "Yes", 2: "Can't tell" };
+const BY: Record<string, string> = { web: "Answered from the listing", call: "Answered by the owner on the phone", humans: "Verified by two people on Solana", fact: "From a saved fact" };
+const STAGE: Record<string, string> = { web: "Reading the listing", calling: "Calling the owner", human: "Verifiers on the way", answered: "Answered", resolved: "Verified", unresolved: "No agreement", failed: "Stopped" };
+const WAITING: Record<string, string> = { web: "Reading the listing…", calling: "On the phone with the owner…", human: "Waiting for two verifiers to commit and reveal…" };
 const MONEY = new Set(["resolve", "fact_read"]);
 
 function countdown(iso: string | null) {
@@ -127,8 +119,8 @@ export default function QuestionView({ id, cluster }: { id: string; cluster: str
     };
   }, [id]);
 
-  if (err) return <div className="card err">{err}</div>;
-  if (!q) return <div className="card">Loading…</div>;
+  if (err) return <div className="panel err">{err}</div>;
+  if (!q) return <div className="panel">Loading the question…</div>;
 
   const live = LIVE.has(q.stage);
   const mapSrc =
@@ -136,41 +128,43 @@ export default function QuestionView({ id, cluster }: { id: string; cluster: str
       ? `https://www.openstreetmap.org/export/embed.html?bbox=${q.lon - 0.004},${q.lat - 0.0028},${q.lon + 0.004},${q.lat + 0.0028}&layer=mapnik&marker=${q.lat},${q.lon}`
       : null;
 
+  const verdictClass = q.answer === 1 ? "yes" : q.answer === 0 ? "no" : "wait";
+  const time = (iso: string) => new Date(iso).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
   return (
     <main>
       <div className="qhead">
         <div>
           <h1>{q.building_name ?? "Listing"}</h1>
-          <div className="sub">
-            {q.question_text} ·{" "}
+          <p className="q">{q.question_text}</p>
+          <p className="src">
             <a href={q.subject_url} target="_blank" rel="noreferrer">
               {q.subject_url}
             </a>
-          </div>
+          </p>
         </div>
-        {live ? <span className="pill live">{q.stage}</span> : <span className="pill">{q.stage}</span>}
+        <span className={`chip ${live ? "live" : q.answer === 1 ? "yes" : q.answer === 0 ? "no" : ""}`}>{STAGE[q.stage] ?? q.stage}</span>
       </div>
 
-      <div className="grid2">
-        <div className="card">
-          <h3>Ladder</h3>
-          <ol className="timeline">
+      <div className="qgrid">
+        <section>
+          <h2>What happened</h2>
+          <ol className={`route ${live ? "live" : ""}`}>
             {events.map((e) => (
-              <li key={e.id} className={`ev ${e.status} ${MONEY.has(e.step) && e.status === "done" ? "money" : ""}`}>
-                <span className="dot" />
-                <div className="meta">
-                  {STEP[e.step] ?? e.step} · {new Date(e.created_at).toLocaleTimeString("en-IN")}
+              <li key={e.id} className={`stop ${e.status} ${MONEY.has(e.step) && e.status === "done" ? "money" : ""}`}>
+                <div className="stop-name">
+                  <span>{e.title}</span>
+                  <span className="when">{time(e.created_at)}</span>
                 </div>
-                <div className="title">{e.title}</div>
                 {e.tx_sig && (
                   <a className="tx" href={ex("tx", e.tx_sig)} target="_blank" rel="noreferrer">
-                    {e.tx_sig.slice(0, 20)}… ↗
+                    View transaction <span className="code">{e.tx_sig.slice(0, 8)}…</span>
                   </a>
                 )}
                 {e.step === "call" && Array.isArray(e.detail?.transcript) && (
                   <div className="transcript">
                     {(e.detail!.transcript as { role: string; message: string }[]).map((t, i) => (
-                      <p key={i} className={t.role === "agent" ? "agent" : ""}>
+                      <p key={i}>
                         <b>{t.role === "agent" ? "Nazar" : "Owner"}:</b> {t.message}
                       </p>
                     ))}
@@ -178,83 +172,76 @@ export default function QuestionView({ id, cluster }: { id: string; cluster: str
                 )}
                 {e.detail && Object.keys(e.detail).length > 0 && (
                   <details>
-                    <summary>details</summary>
+                    <summary>Raw data</summary>
                     <pre>{JSON.stringify(e.detail, null, 2)}</pre>
                   </details>
                 )}
               </li>
             ))}
             {live && (
-              <li className="ev">
-                <span className="dot" />
-                <div className="meta">waiting</div>
-                <div className="title" style={{ color: "var(--muted)" }}>
-                  {q.stage === "calling" ? "On the phone with the owner…" : q.stage === "human" ? "Waiting for verifiers…" : "Working…"}
+              <li className="stop next">
+                <div className="stop-name">
+                  <span>{WAITING[q.stage] ?? "Working…"}</span>
                 </div>
               </li>
             )}
           </ol>
-        </div>
+        </section>
 
-        <div style={{ display: "grid", gap: 18, alignContent: "start" }}>
-          <div className="card answer">
-            <div className="by">Answer</div>
-            <div className={`big ${q.answer === 1 ? "ok" : q.answer === 0 ? "bad" : ""}`}>
-              {q.answer != null ? LABEL[q.answer] : live ? "…" : "—"}
+        <aside className="side">
+          <div className="panel verdict">
+            <div className="label">Answer</div>
+            <div className={`word ${verdictClass}`}>{q.answer != null ? LABEL[q.answer] : live ? "Not yet" : "None"}</div>
+            <div className="by">
+              {q.answered_by ? BY[q.answered_by] ?? q.answered_by : live ? "Nazar is still finding out." : STAGE[q.stage] ?? q.stage}
             </div>
-            <div className="by">{q.answered_by ? `answered by ${q.answered_by}` : live ? "climbing the ladder" : q.stage}</div>
           </div>
 
           {q.onchain_pubkey && (
-            <div className="card">
-              <h3>On Solana</h3>
-              <div className="stats">
-                <div className="stat">
-                  <b>{q.commits}</b>
-                  <span>commits</span>
+            <div className="panel">
+              <h2>On Solana</h2>
+              <div className="counts">
+                <div>
+                  <b>{q.commits}</b>committed
                 </div>
-                <div className="stat">
-                  <b>{q.reveals}</b>
-                  <span>reveals</span>
+                <div>
+                  <b>{q.reveals}</b>revealed
                 </div>
-                <div className="stat">
-                  <b>{q.attested}</b>
-                  <span>attested</span>
+                <div>
+                  <b>{q.attested}</b>photos checked
                 </div>
               </div>
-              <dl className="kv">
-                <dt>question</dt>
+              <dl className="facts-list">
+                <dt>Question</dt>
                 <dd>
-                  <a href={ex("address", q.onchain_pubkey)} target="_blank" rel="noreferrer" className="mono">
-                    {q.onchain_pubkey}
+                  <a href={ex("address", q.onchain_pubkey)} target="_blank" rel="noreferrer" className="code">
+                    {q.onchain_pubkey.slice(0, 6)}…{q.onchain_pubkey.slice(-6)}
                   </a>
                 </dd>
-                <dt>status</dt>
+                <dt>Status</dt>
                 <dd>{q.onchain_status}</dd>
-                <dt>bounty</dt>
-                <dd>{q.bounty} tUSDC / verifier</dd>
-                <dt>commit closes</dt>
+                <dt>Bounty</dt>
+                <dd>{q.bounty} tUSDC per verifier</dd>
+                <dt>Answers lock in</dt>
                 <dd>{live ? countdown(q.commit_deadline) : "closed"}</dd>
-                <dt>reveal closes</dt>
+                <dt>Reveals close</dt>
                 <dd>{live ? countdown(q.reveal_deadline) : "closed"}</dd>
                 {q.fact_pubkey && (
                   <>
-                    <dt>fact</dt>
+                    <dt>Saved fact</dt>
                     <dd>
-                      <a href={ex("address", q.fact_pubkey)} target="_blank" rel="noreferrer" className="mono">
-                        {q.fact_pubkey}
+                      <a href={ex("address", q.fact_pubkey)} target="_blank" rel="noreferrer" className="code">
+                        {q.fact_pubkey.slice(0, 6)}…{q.fact_pubkey.slice(-6)}
                       </a>
                     </dd>
                   </>
                 )}
               </dl>
-              {mapSrc && <iframe className="map" src={mapSrc} title="verification radius" loading="lazy" />}
-              <div className="sub" style={{ fontSize: 12, marginTop: 6, color: "var(--muted)" }}>
-                Verifiers must take the photo within {q.radius_m} m of the pin.
-              </div>
+              {mapSrc && <iframe className="map" src={mapSrc} title="Where verifiers must stand" loading="lazy" />}
+              <p className="small">Verifiers have to take the photo within {q.radius_m} m of the pin.</p>
             </div>
           )}
-        </div>
+        </aside>
       </div>
     </main>
   );

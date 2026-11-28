@@ -26,31 +26,33 @@ export default async function DemoListing({ params }: { params: Promise<{ slug: 
   return (
     <main>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
-      <div className="banner">
-        Demo listing created for the Nazar hackathon demo ({slug}). Not a real rental offer.
-      </div>
-      <div className="card" style={{ maxWidth: 680 }}>
-        <div className="sub" style={{ color: "var(--muted)" }}>{l.posted_date} · {l.availability_text}</div>
-        <h1 style={{ fontFamily: "var(--serif)", margin: "6px 0" }}>{l.title}</h1>
-        <dl className="kv">
+      <div className="notice">This is a demo listing made for the Nazar hackathon demo ({slug}). It is not a real rental offer.</div>
+      <article className="listing panel">
+        <div className="posted">
+          {l.posted_date} · {l.availability_text}
+        </div>
+        <h1>{l.title}</h1>
+        <div className="meta" style={{ color: "var(--ink-2)" }}>
+          {l.building_name}, {l.locality}, {l.city}
+        </div>
+        <div className="rent">{l.rent}</div>
+        <dl className="facts-list">
           <dt>Building</dt>
           <dd>{l.building_name}</dd>
-          <dt>Locality</dt>
-          <dd>{l.locality}, {l.city}</dd>
           <dt>Address</dt>
           <dd>{l.address}</dd>
-          <dt>Rent</dt>
-          <dd>{l.rent}</dd>
           <dt>Deposit</dt>
           <dd>{l.deposit}</dd>
-          <dt>Configuration</dt>
+          <dt>Size</dt>
           <dd>{l.bhk}</dd>
           <dt>Map pin</dt>
-          <dd>{l.latitude}, {l.longitude}</dd>
+          <dd>
+            {l.latitude}, {l.longitude}
+          </dd>
           <dt>Contact</dt>
           <dd>{l.contact_phone ? `Owner: ${l.contact_phone}` : "Owner contact on request"}</dd>
         </dl>
-      </div>
+      </article>
     </main>
   );
 }
