@@ -39,7 +39,7 @@ Verified: 13 Anchor tests, an app↔server↔program integration test on a local
 ## Step 3 · Links
 - **Demo video (< 3 min):** `TBD`
 - **Repo:** https://github.com/XohamOG/Nazar
-- **Live link:** `TBD: Vercel URL`
+- **Live link:** https://nazar-plum.vercel.app
 
 ## Step 4 · Team
 `TBD: names`

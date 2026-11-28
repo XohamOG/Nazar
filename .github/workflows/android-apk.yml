@@ -34,7 +34,7 @@ jobs:
       - run: npx tsc --noEmit
       - name: Point the app at the Nazar server
         # Set the repository variable NAZAR_API_BASE_URL (Settings → Secrets and variables → Actions → Variables)
-        run: echo "EXPO_PUBLIC_API_BASE_URL=${{ vars.NAZAR_API_BASE_URL || 'https://nazar.vercel.app' }}" > .env
+        run: echo "EXPO_PUBLIC_API_BASE_URL=${{ vars.NAZAR_API_BASE_URL || 'https://nazar-plum.vercel.app' }}" > .env
       - run: npx expo prebuild -p android --clean --no-install
       - name: Gradle assembleRelease (signed with Expo's debug keystore, fine for sideloading)
         working-directory: app/android

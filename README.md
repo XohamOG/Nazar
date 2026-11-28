@@ -11,7 +11,7 @@ Tracks: Best App Overall on Solana · Best Agentic App · Best Seeker Mobile App
 | | |
 |---|---|
 | **Program ID (devnet)** | `TBD after devnet deploy` |
-| **Live agent console** | `TBD (Vercel)` |
+| **Live agent console** | https://nazar-plum.vercel.app |
 | **Android APK** | [Latest build (GitHub Actions)](https://github.com/XohamOG/Nazar/releases/tag/apk-latest) |
 | **Demo video (< 3 min)** | `TBD` |
 | **On-chain proof** | see [below](#on-chain-proof) |
