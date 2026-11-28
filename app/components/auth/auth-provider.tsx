@@ -1,11 +1,11 @@
 import { createContext, type PropsWithChildren, use, useMemo } from 'react'
-import { SignInOutput, useMobileWallet } from '@wallet-ui/react-native-web3js'
+import { useMobileWallet } from '@wallet-ui/react-native-web3js'
 import { AppConfig } from '@/constants/app-config'
 import { useMutation } from '@tanstack/react-query'
 
 export interface AuthState {
   isAuthenticated: boolean
-  signIn: () => Promise<SignInOutput>
+  signIn: () => Promise<void>
   signOut: () => Promise<void>
 }
 
@@ -20,14 +20,33 @@ export function useAuth() {
   return value
 }
 
+function isUserDecline(error: unknown): boolean {
+  const msg = String((error as { message?: string })?.message ?? error).toLowerCase()
+  return msg.includes('declin') || msg.includes('cancel') || msg.includes('reject')
+}
+
 function useSignInMutation() {
-  const { signIn } = useMobileWallet()
+  const { signIn, connect } = useMobileWallet()
 
   return useMutation({
-    mutationFn: async () =>
-      await signIn({
-        uri: AppConfig.uri,
-      }),
+    mutationFn: async () => {
+      const domain = AppConfig.uri.replace(/^[a-z]+:\/\//i, '').split('/')[0] // RN's URL has no .host
+      try {
+        // Sign-In With Solana: one wallet prompt that connects and signs a login message.
+        await signIn({
+          domain,
+          uri: AppConfig.uri,
+          statement: 'Sign in to Nazar to verify places near you and get paid on Solana devnet.',
+        })
+      } catch (error) {
+        if (isUserDecline(error)) throw error
+        // Some wallets approve the connection but don't return a Sign-In-With-Solana result
+        // (or reject the sign-in payload). Fall back to a plain Mobile Wallet Adapter connect;
+        // every transaction and the evidence upload are still signed in the wallet.
+        console.log('signIn failed, falling back to connect()', error)
+        await connect()
+      }
+    },
   })
 }
 
