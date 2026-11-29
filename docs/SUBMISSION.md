@@ -10,7 +10,7 @@ What we entered on 29 Nov 2026. Keep this in sync with the dashboard.
 - **Vibecoded with NoahAI:** No
 - **Built:** during the hackathon (first commit 27 Nov 2026)
 - **Program address (devnet):** `CQSHq7MXmWPkPRD8ACFh7vkvX4aqm4bKVm6KpSk9Tmm6`
-- **Hub:** Dev3pack Build Station (Mumbai)
+- **Hub:** Online (changed from Mumbai on 29 Nov)
 - **Tech stack:** Rust, Anchor, TypeScript, React, Next.js, Solana web3.js, Supabase
 
 ### Description (284 words)
@@ -42,10 +42,12 @@ Logo `docs/media/` style (amulet on station-sign yellow), banner `docs/media/ban
 ## Step 3 · Links
 - **Repo:** https://github.com/XohamOG/Nazar
 - **Live:** https://nazar-plum.vercel.app
-- **Demo video (2:34):** YouTube (unlisted) link from the dashboard; MP4 copy at https://nazar-plum.vercel.app/nazar-demo.mp4
+- **Demo video (2:34):** https://youtu.be/XxXJSd6XZG8 (MP4 copy at https://nazar-plum.vercel.app/nazar-demo.mp4)
 
 ## Step 4 · Team
-Team "larpers": Soham Patil, Isha Palkar, Veda Patki (join code on the Team page).
+Team "larpers": Soham Patil, Isha Palkar, Veda Patki.
+
+**Status:** submitted, then edited at 11:05 IST on 29 Nov (hub set to online, base "solana" integration note added). Cutoff was 07:00 UTC / 12:30 IST.
 
 ## About the demo video
 The console steps 1–4 are a real run on the live site (post tx `1kCAu7ek…`). Phone screens are recreated from the app's UI so no real location is shown, and are labeled as such. Verifier steps in the console are replayed using the real devnet transactions from `scripts/smoke-devnet.ts`. The payout and Fact-read cards show numbers read from those transactions.

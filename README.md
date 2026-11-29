@@ -8,7 +8,7 @@
 [![Program tests](https://github.com/XohamOG/Nazar/actions/workflows/program.yml/badge.svg)](https://github.com/XohamOG/Nazar/actions/workflows/program.yml) [![Android APK](https://github.com/XohamOG/Nazar/actions/workflows/android-apk.yml/badge.svg)](https://github.com/XohamOG/Nazar/actions/workflows/android-apk.yml) [![Web console](https://github.com/XohamOG/Nazar/actions/workflows/web.yml/badge.svg)](https://github.com/XohamOG/Nazar/actions/workflows/web.yml)
 
 Built at the **Dev3pack Global Hackathon** (27–29 Nov 2026) · Mumbai build station
-Tracks: Best App Overall on Solana · Best Agentic App · Best Seeker Mobile App · Firecrawl · Supabase · Dev3pack India (Mumbai hub)
+Tracks: Best App Overall on Solana · Best Agentic App · Best Seeker Mobile App · Firecrawl · Supabase · submitted online
 Team: Soham Patil, Veda Patki, Isha Palkar
 
 | | |
@@ -16,7 +16,7 @@ Team: Soham Patil, Veda Patki, Isha Palkar
 | **Program ID (devnet)** | [`CQSHq7MXmWPkPRD8ACFh7vkvX4aqm4bKVm6KpSk9Tmm6`](https://explorer.solana.com/address/CQSHq7MXmWPkPRD8ACFh7vkvX4aqm4bKVm6KpSk9Tmm6?cluster=devnet) |
 | **Live agent console** | https://nazar-plum.vercel.app |
 | **Android APK** | [Latest build (GitHub Actions)](https://github.com/XohamOG/Nazar/releases/tag/apk-latest) |
-| **Demo video (2:34)** | [Watch (MP4, plays in the browser)](https://nazar-plum.vercel.app/nazar-demo.mp4) |
+| **Demo video (2:34)** | [YouTube](https://youtu.be/XxXJSd6XZG8) · [MP4 copy](https://nazar-plum.vercel.app/nazar-demo.mp4) |
 | **On-chain proof** | see [below](#on-chain-proof) |
 
 | Agent console (live) | A live question | Verifier app (recreated for the video) |
